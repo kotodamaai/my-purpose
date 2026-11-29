@@ -9,11 +9,14 @@ import {
 import { getNumerologyL1, getNumerologyAdjustment } from '../utils/numerologyEngine';
 import { judgeNameBirthdayGogyo } from '../utils/gogyoEngine';
 
+const DEFAULT_YEAR = 1990;
+
 export default function InputForm({ initial, onSubmit, onBack }) {
   const [form, setForm] = useState(() => ({
     lastName: initial?.lastName ?? '',
     firstName: initial?.firstName ?? '',
-    year: initial?.year != null ? String(initial.year) : '',
+    // Ⅱ 0.1（11-29 改訂）：年の選択は 1990 年を初期値にする（一覧を開いたとき 1990 年の前後から選べるように）
+    year: initial?.year != null ? String(initial.year) : String(DEFAULT_YEAR),
     month: initial?.month != null ? String(initial.month) : '',
     day: initial?.day != null ? String(initial.day) : '',
     gender: initial?.gender ?? '',
