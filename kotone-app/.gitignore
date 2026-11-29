@@ -36,3 +36,6 @@ experiments/cases/private/
 *.njsproj
 *.sln
 *.sw?
+
+# ローカル診断の結果（実在の名前が入るため上げない）
+experiments/local-runs
