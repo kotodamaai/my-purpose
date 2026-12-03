@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { generateAllSections } from '../utils/aiGenerator';
-import { SECTION_TITLES } from '../data/prompts';
+import { SECTION_TITLES, LEAD_TEXT } from '../data/prompts';
 
-// ver3.5：見出しは prompts.js と共通（表示順＝0 キャッチ／1 使命／2 使命のサイン／3 道具／4 道具のサイン／5 問い）
+// 見出しは prompts.js と共通。Ⅱ改：表示順＝0 キャッチ／1 持って生まれた使命／2 使命を生きているとき／3 名前に宿る持ち味／4 持ち味が活きるとき・裏目に出るとき（定型文）／5 迷ったときの道しるべ
 
 const STATUS_LABELS = {
   pending: '待機中...',
@@ -68,10 +68,15 @@ export default function ResultScreen({ data, onRestart }) {
   return (
     <div className="result-screen">
       <div className="result-header">
-        <div className="logo-small">KOTONE · MY PURPOSE Ⅱ<span className="beta-badge">ver0.1</span></div>
+        <div className="logo-small">KOTONE · MY PURPOSE Ⅱ改<span className="beta-badge">ver0.1</span></div>
         <div className="result-name">{displayName || firstName}</div>
         <div className="result-date">{displayDate}生まれ</div>
       </div>
+
+      {/* Ⅱ改：冒頭のリード文（固定文） */}
+      <p className="result-lead" style={{ fontSize: '0.92rem', lineHeight: 1.9, margin: '0 0 1.5rem', textAlign: 'center' }}>
+        {LEAD_TEXT}
+      </p>
 
       {sections.map((sec, i) => (
         <div
@@ -105,9 +110,9 @@ export default function ResultScreen({ data, onRestart }) {
         当てはまるかどうかは、ご自身の体感と照らし合わせてください。
       </p>
 
-      {sections.some(s => s.model) && (
+      {sections.some(s => s.model && s.model !== '定型文') && (
         <p className="model-note" style={{ fontSize: '0.7rem', opacity: 0.5, textAlign: 'center', margin: '1.5rem 0 0.5rem' }}>
-          生成：{[...new Set(sections.map(s => s.model).filter(Boolean).map(m => m.replace(/[↑修]$/, '')))].join(' / ')}
+          生成：{[...new Set(sections.map(s => s.model).filter(m => m && m !== '定型文').map(m => m.replace(/[↑修]$/, '')))].join(' / ')}
         </p>
       )}
       <button className="restart-btn" onClick={onRestart}>
