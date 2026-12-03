@@ -125,19 +125,24 @@ export async function generateAllSections(params, onSectionComplete, onSectionSt
   const sections = buildSectionPrompts(inputs);
 
 
-  // 作る順番（表示の順番とは別）。ver3.5
+  // 作る順番（表示の順番とは別）。ver3.5／Ⅱ改：4（持ち味が活きるとき・裏目に出るとき）は定型文なので AI を呼ばない
   //   ① 生まれ持った使命・使命のサイン・道具・道具のサイン（互いに独立なので同時に作る）
   //   ② キャッチと問い（どちらも ①の「使命」と「道具」の本文だけを材料にする）
   // 数字は表示の位置（0:キャッチ 1:生まれ持った使命 2:使命のサイン 3:道具 4:道具のサイン 5:問い）
   const GENERATION_STEPS = [[1, 2, 3, 4], [0, 5]];
   // 先に書いた文章を、後のプロンプトへ差し込む
-  const FILL = { 1: "__MISSION__", 3: "__TOOL__" };
+  const FILL = { 1: "__MISSION__", 3: "__TRAIT__" };
   const fill = (token, value) => {
-    for (const s2 of sections) s2.prompt = s2.prompt.split(token).join(value);
+    for (const s2 of sections) if (s2.prompt) s2.prompt = s2.prompt.split(token).join(value);
   };
 
   const runSection = async (i) => {
     const sec = sections[i];
+    // Ⅱ改：定型文のセクションは AI を呼ばず、そのまま出す（点検もしない）
+    if (sec.static !== undefined) {
+      if (onSectionComplete) onSectionComplete(i, sec.title, sec.static, "定型文", true);
+      return;
+    }
     if (onSectionStart) onSectionStart(i, sec.title, "generating");
 
     try {
