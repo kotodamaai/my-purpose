@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src __PROXY_ORIGIN__; img-src data:; base-uri 'none'; form-action 'none'">
+<title>KOTONE β版｜診断の読み比べ</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#28243d;--muted:#615b72;--surface:#fffefa;--wash:#f4f2f8;--line:#ded9e7;--violet:#523e73;--violet-deep:#36274f;--gold:#e1bd91;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--wash);color:var(--ink);font:1rem/1.7 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer} a{color:var(--violet)} :focus-visible{outline:3px solid #8055ae;outline-offset:4px}
+h1,h2,h3,p{margin:0} h2,h3{line-height:1.45} p{overflow-wrap:anywhere}
+.wrap{width:min(100% - 2rem, 67rem);margin-inline:auto}
+.site-header{background:var(--surface);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:4rem}
+.wordmark{display:flex;gap:.65rem;align-items:baseline;white-space:nowrap}
+.wordmark strong{font:600 1.45rem/1 Georgia,serif;letter-spacing:.14em}
+.wordmark span,.audience{font-size:.8125rem;color:var(--muted)}
+.audience{white-space:nowrap}
+main{padding-block:1rem 3rem}
+.view h2[tabindex],.panel[tabindex]{scroll-margin-top:1rem}
+.hero{isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:center;min-width:0;border-radius:1.35rem;color:#fff9ff;background:linear-gradient(125deg,#211b34 10%,#33274b 66%,#473159);padding:clamp(1.45rem,5vw,3.5rem);min-height:19.5rem}
+.hero-copy{position:relative;z-index:1}
+.hero h1{font:500 clamp(1.6rem,4.8vw,2.55rem)/1.55 var(--mincho);letter-spacing:.045em}
+.hero h1 span{display:block}.hero h1 b{font-weight:inherit;white-space:nowrap}
+.hero p{color:#eee6f1;line-height:1.95;margin-top:1.1rem;font-size:.9375rem}
+.hero p span{display:block}
+.orbit{position:absolute;right:-8rem;bottom:-8rem;width:21rem;aspect-ratio:1;border:1px solid #e7c49c70;border-radius:50%;transform:rotate(-34deg);opacity:.45;background:radial-gradient(circle at 42% 42%,#dca68359,transparent 48%)}
+.orbit::before,.orbit::after{content:"";position:absolute;border:1px solid #e7c49c70;border-radius:50%;inset:13% -6%;transform:rotate(20deg)}
+.orbit::after{inset:28% -17%;transform:rotate(20deg)}
+.orbit i{position:absolute;width:.48rem;height:.48rem;background:var(--gold);border-radius:50%;top:20%;left:18%;box-shadow:0 0 1rem #ffce99}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:0 0 1rem;list-style:none}
+.progress li{padding:.55rem 0;border-top:2px solid #d6d0e0;color:var(--muted);font-size:.8125rem;display:flex;align-items:center;justify-content:center;gap:.35rem;text-align:center}
+.progress [aria-current="step"]{border-color:var(--violet);color:var(--violet-deep);font-weight:700}
+.progress .done{border-color:#a18bb2}
+.step-index{font:600 .85rem Georgia,serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.3rem;padding:clamp(1.1rem,4vw,2rem);box-shadow:0 .7rem 2rem #30204408;min-width:0}
+.entry-card{margin-top:.9rem}
+.card h2{font:600 clamp(1.33rem,4vw,1.75rem)/1.5 var(--mincho);letter-spacing:.045em}
+.quiet,.field-note{color:var(--muted);font-size:.875rem}
+.form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:1.1rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.field{min-width:0}
+.birth-fields{grid-column:1/-1;min-width:0;margin:0;padding:0;border:0}
+.birth-fields legend{padding:0;font-size:.9rem;font-weight:700;margin-bottom:.32rem}
+.date-controls{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:.5rem}
+.generator{border-top:1px solid var(--line);padding-top:1rem}
+.generator p,.generator details{margin-bottom:.75rem}
+.generator summary{cursor:pointer;font-weight:700;margin-bottom:.65rem}
+.generator label{display:block;margin-top:.65rem}
+.generator textarea{min-height:7rem}
+#generator-message:empty{display:none}
+.field label{display:block;margin-bottom:.32rem;font-size:.9rem;font-weight:700}
+.field-label-note{font-size:.78rem;color:var(--muted);font-weight:400}
+.field-note{margin-top:.3rem}
+.control{display:block;width:100%;min-width:0;min-height:3.15rem;border:1px solid #bfb5ce;border-radius:.65rem;background:#fff;padding:.66rem .7rem}
+.control:focus{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet)}
+.control::placeholder{color:#797184}
+select.control{appearance:none;padding-right:1.9rem;background:#fff linear-gradient(45deg,transparent 50%,#6b567e 50%) calc(100% - 1rem) 50%/5px 5px no-repeat;background-image:linear-gradient(45deg,transparent 50%,#6b567e 50%),linear-gradient(135deg,#6b567e 50%,transparent 50%);background-position:calc(100% - 1rem) 50%,calc(100% - .7rem) 50%;background-size:5px 5px;background-repeat:no-repeat}
+textarea.control{min-height:6rem;resize:vertical}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:3.15rem;border-radius:.65rem;padding:.65rem .9rem;font-weight:700;text-align:center;border:1px solid transparent}
+.primary{background:var(--violet);color:white}.primary:hover{background:var(--violet-deep)}.secondary{background:#f7f3fa;color:var(--violet-deep);border-color:#d9cde4}.secondary:hover{background:#ede5f3}
+.form-actions{display:grid;gap:.65rem;margin-top:1rem}
+.notice{border-top:1px solid var(--line);margin-top:1.05rem;padding-top:.8rem;color:var(--muted);font-size:.875rem}
+.notice p+p{margin-top:.4rem}
+.error{color:#8e263b;font-weight:600;font-size:.9rem;margin-top:.7rem}
+.result-head,.survey-head{margin-bottom:1rem}
+.result-head p,.survey-head p,.complete p{margin-top:.4rem}
+.mode-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;border:1px solid var(--line);background:#ece8f3;padding:.3rem;border-radius:.85rem;margin:1rem 0}
+.mode-switcher button{min-height:3rem;border-radius:.62rem;border:1px solid transparent;background:transparent;color:var(--violet-deep);font-weight:650}
+.mode-switcher [aria-selected="true"]{background:var(--surface);border-color:#d7cbe4;box-shadow:0 2px 4px #36274f12}
+.report{font-size:1rem;line-height:1.95}
+.report h3{font:600 clamp(1.35rem,4.3vw,2rem)/1.65 var(--mincho);letter-spacing:.025em;margin:0 0 1.2rem;color:#3c2e54}
+.report .chapter{border-top:1px solid var(--line);padding-top:1.1rem;margin-top:1.3rem}
+.report h4{font:650 1.12rem/1.55 var(--sans);margin:0 0 .6rem}
+.report p+p{margin-top:.65rem}
+.report .chapter>p:first-of-type{margin-top:.35rem}
+.report.bmode .chapter{border-top:0;border-left:2px solid #c49b72;padding:.1rem 0 .1rem .9rem;margin-top:1.45rem}
+.report.bmode h3{color:#62452e}
+.report.bmode h4{color:#62452e;font-family:var(--mincho)}
+.report table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.9rem;line-height:1.65;margin:.7rem 0;overflow-wrap:anywhere}
+.report th,.report td{padding:.48rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.report th{background:#f0eaf5;color:#463258}
+.report th:first-child{width:29%}.report table:has(th:nth-child(3)){font-size:.86rem}
+.nav-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:1rem}
+.nav-actions .primary{flex:1 0 min(100%,16rem)}
+.question{margin:0 0 .75rem;padding:1rem;border:1px solid var(--line);border-radius:.9rem;min-width:0}
+.question-title{font-weight:700;line-height:1.5;display:block;margin-bottom:.6rem}
+.ratings{display:grid;gap:.65rem}
+.options{border:0;padding:0;margin:0;min-width:0}
+.options legend{font-weight:650;padding:0;margin:0 0 .3rem;color:var(--violet-deep);font-size:.9rem}
+.option{display:flex;gap:.65rem;align-items:center;padding:.5rem .6rem;min-height:2.8rem;border:1px solid var(--line);border-radius:.55rem;background:#fff;margin:.25rem 0;cursor:pointer;line-height:1.4}
+.option:has(input:checked){border-color:#846ba2;background:#f3edf8}
+.option input{margin:0;flex:0 0 auto;width:1rem;height:1rem;accent-color:var(--violet)}
+.complete .quiet{margin-top:.8rem}
+@media(max-width:360px){.wrap{width:calc(100% - 1.25rem)}.fields{grid-template-columns:1fr}.hero{min-height:18rem}.hero h1{font-size:1.48rem}.audience{font-size:.75rem}}
+@media(min-width:50rem){main{padding-top:2rem}.progress{margin-bottom:1.35rem}.entry{display:grid;grid-template-columns:1.14fr 1fr;gap:1.25rem;align-items:stretch}.entry-card{margin:0}.orbit{right:-1.5rem;bottom:-7rem;width:28rem;opacity:.67}.result-head,.survey-head{margin-bottom:1.2rem}.section-wrap{max-width:49rem;margin-inline:auto}.ratings{grid-template-columns:1fr 1fr}}
+/* ── β比較版で足したもの（2026-12-18 ルミナ） ── */
+.report .lead{color:var(--muted);font-size:.95rem;line-height:1.95;margin-bottom:.4rem}
+.report .sub{font-weight:700;color:#4b3a63;margin-top:.9rem}
+.report .catch-line{font:600 clamp(1.15rem,3.8vw,1.5rem)/1.7 var(--mincho);color:#62452e;letter-spacing:.02em}
+.report .motto{font:600 1.08rem/1.7 var(--mincho);color:#62452e;margin-top:.9rem}
+.report .model-note{font-size:.72rem;color:var(--muted);opacity:.75;text-align:right;margin-top:1.6rem}
+.panel-state{display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:2.2rem .5rem;text-align:center;color:var(--muted)}
+.panel-state.error-state{color:#8e263b}
+.spinner{width:2rem;height:2rem;border-radius:50%;border:3px solid #e2dbeb;border-top-color:var(--violet);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.footer-note{color:var(--muted);font-size:.8rem;margin-top:1.4rem;line-height:1.8}
+.dev{margin-top:1rem;border:1px dashed #b9a6cf;border-radius:1rem;padding:1rem;background:#fbf9fd;font-size:.85rem}
+.dev textarea{min-height:6rem;font-size:.75rem;line-height:1.5}
+.dev pre{white-space:pre-wrap;font-size:.75rem;background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.6rem 0}
+.dev .row{display:grid;gap:.4rem;margin-top:.7rem}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap"><div class="wordmark" aria-label="KOTONE β版"><strong>KOTONE</strong><span>β版</span></div><span class="audience">協力者向け</span></div></header>
+<main class="wrap" id="main">
+  <ol class="progress" aria-label="診断の流れ">
+    <li aria-current="step"><span class="step-index">1</span> 入力</li>
+    <li><span class="step-index">2</span> 診断結果</li>
+    <li><span class="step-index">3</span> アンケート</li>
+  </ol>
+
+  <section class="view entry" id="entry-view" aria-labelledby="intro">
+    <div class="hero">
+      <div class="orbit" aria-hidden="true"><i></i></div>
+      <div class="hero-copy">
+        <h1 id="intro" tabindex="-1"><span>自分を知る。</span><span>自分の可能性をひらく<b>AI診断</b></span></h1>
+        <p><span>あなたが持って生まれた持ち味。</span><span>あなたならではの使命。</span><span>まだ知らない自分に、出会う。</span></p>
+      </div>
+    </div>
+
+    <form id="profile" class="card entry-card" aria-labelledby="entry-title" autocomplete="off">
+      <div class="form-heading"><h2 id="entry-title" tabindex="-1">診断をはじめる</h2><p class="quiet">性別のみ任意</p></div>
+      <div class="fields">
+        <div class="field"><label for="family">姓 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="family" id="family" placeholder="例 やまだ" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="given">名 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="given" id="given" placeholder="例 はる" autocapitalize="off" spellcheck="false"></div>
+        <fieldset class="birth-fields"><legend>生年月日</legend><div class="date-controls">
+          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="1990">
+          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}">
+          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}">
+        </div></fieldset>
+        <div class="field"><label for="gender">性別 <span class="field-label-note">（任意・言葉づかいにだけ使います）</span></label><select class="control" name="gender" id="gender"><option value="回答しない">回答しない</option><option>女性</option><option>男性</option><option>その他</option></select></div>
+      </div>
+      <p id="entry-message" class="error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="primary" id="run" type="submit">診断する</button>
+        <button class="secondary" id="sample-entry" type="button">サンプル入力を使う</button>
+      </div>
+      <p class="field-note">ご自身の情報で診断を試せます。サンプル入力も使えます。</p>
+      <div class="notice">
+        <p>診断文を作るために、入力したお名前・生年月日・性別を、中継サーバーを通して AI（Anthropic 社の Claude）に送ります。</p>
+        <p>アンケートの最後に「検証用ファイルを保存」を押すと、入力内容・2つの診断文・回答が1つのファイルとしてこの端末に保存されます。開発チームに送るかどうかは、あなたが決められます。</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="view section-wrap" id="result-view" aria-labelledby="result-title" hidden>
+    <div class="card">
+      <header class="result-head">
+        <h2 id="result-title" tabindex="-1">診断結果</h2>
+        <p id="result-status" class="quiet" role="status" aria-live="polite">入力内容から診断文を作成します。</p>
+        <p id="unresolved-sounds" class="quiet" hidden></p>
+      </header>
+      <div class="mode-switcher" role="tablist" aria-label="診断文を切り替える">
+        <button type="button" role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a" title="Analysis">A モード</button>
+        <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="panel-s" tabindex="-1" title="Story">S モード</button>
+      </div>
+      <article class="report" id="panel-a" role="tabpanel" aria-labelledby="tab-a" tabindex="0"></article>
+      <article class="report bmode" id="panel-s" role="tabpanel" aria-labelledby="tab-s" tabindex="0" hidden></article>
+      <p class="footer-note">※ KOTONEは仮説を提示するツールです。当てはまるかどうかは、ご自身の体感と照らし合わせてください。</p>
+    </div>
+    <section class="dev" id="dev-panel" aria-label="開発用" hidden>
+      <strong>開発用（?dev=1）</strong>
+      <div class="row"><label for="dev-model">モデル（次に作る診断から）</label>
+        <select class="control" id="dev-model"><option value="haiku">Haiku 5.5（標準・低価格）</option><option value="sonnet">Sonnet 5.5（比較用）</option></select></div>
+      <pre id="dev-log"></pre>
+      <div class="row"><label for="dev-prompt-a">A モードの指示文</label><textarea class="control" id="dev-prompt-a" readonly></textarea></div>
+      <div class="row"><label for="dev-received-a">A モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-a" spellcheck="false"></textarea><button class="secondary" id="dev-import-a" type="button">A モードに取り込む</button></div>
+      <div class="row"><label for="dev-prompt-s">S モードの指示文</label><textarea class="control" id="dev-prompt-s" readonly></textarea></div>
+      <div class="row"><label for="dev-received-s">S モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-s" spellcheck="false"></textarea><button class="secondary" id="dev-import-s" type="button">S モードに取り込む</button></div>
+      <p id="dev-message" class="quiet" role="status"></p>
+    </section>
+    <div class="nav-actions">
+      <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
+      <button type="button" class="primary" id="open-survey" hidden>アンケートに進む</button>
+    </div>
+  </section>
+
+  <section class="view section-wrap" id="survey-view" aria-labelledby="survey-title" hidden>
+    <form class="card" id="feedback">
+      <header class="survey-head">
+        <h2 id="survey-title" tabindex="-1">アンケート</h2>
+        <p class="quiet">入力情報・診断結果・アンケート回答は、アプリの開発・検証以外の目的には使用しません。</p>
+      </header>
+      <div id="questions"></div>
+      <div class="question field"><label for="request"><span class="question-title">Q6. さらに詳しく知りたいこと、診断してほしいことがあればお書きください。（任意）</span></label><textarea class="control" name="request" id="request" rows="3"></textarea></div>
+      <div class="question field"><label for="comments"><span class="question-title">Q7. 診断についての感想やご意見があればお書きください。（任意）</span></label><textarea class="control" name="comments" id="comments" rows="3"></textarea></div>
+      <p class="quiet">入力情報、両方の診断文、アンケート回答を1つのファイル（JSON）として、この端末に保存します。</p>
+      <div class="nav-actions"><button type="button" class="secondary" id="review-result">診断結果に戻る</button><button type="submit" class="primary">検証用ファイルを保存</button></div>
+    </form>
+  </section>
+
+  <section class="view section-wrap" id="complete-view" aria-labelledby="complete-title" hidden>
+    <div class="card complete">
+      <h2 id="complete-title" tabindex="-1">ご協力ありがとうございます</h2>
+      <p>検証用ファイルの保存を始めました。</p>
+      <p class="quiet">保存先はブラウザーのダウンロード履歴で確認できます。ファイルは、案内された方法で開発チームにお送りください。</p>
+      <div class="nav-actions"><button type="button" class="secondary" id="review-feedback">回答に戻る</button><button type="button" class="primary" id="restart">最初に戻る</button></div>
+    </div>
+  </section>
+  <noscript><p>このページを操作するにはJavaScriptを有効にしてください。</p></noscript>
+</main>
+<script type="application/json" id="kotone-data">/*__DATA__*/</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>

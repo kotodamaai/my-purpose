@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://kotone-proxy.daiya-asset-management.workers.dev; img-src data:; base-uri 'none'; form-action 'none'">
+<title>KOTONE β版｜診断の読み比べ</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#28243d;--muted:#615b72;--surface:#fffefa;--wash:#f4f2f8;--line:#ded9e7;--violet:#523e73;--violet-deep:#36274f;--gold:#e1bd91;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--wash);color:var(--ink);font:1rem/1.7 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer} a{color:var(--violet)} :focus-visible{outline:3px solid #8055ae;outline-offset:4px}
+h1,h2,h3,p{margin:0} h2,h3{line-height:1.45} p{overflow-wrap:anywhere}
+.wrap{width:min(100% - 2rem, 67rem);margin-inline:auto}
+.site-header{background:var(--surface);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:4rem}
+.wordmark{display:flex;gap:.65rem;align-items:baseline;white-space:nowrap}
+.wordmark strong{font:600 1.45rem/1 Georgia,serif;letter-spacing:.14em}
+.wordmark span,.audience{font-size:.8125rem;color:var(--muted)}
+.audience{white-space:nowrap}
+main{padding-block:1rem 3rem}
+.view h2[tabindex],.panel[tabindex]{scroll-margin-top:1rem}
+.hero{isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:center;min-width:0;border-radius:1.35rem;color:#fff9ff;background:linear-gradient(125deg,#211b34 10%,#33274b 66%,#473159);padding:clamp(1.45rem,5vw,3.5rem);min-height:19.5rem}
+.hero-copy{position:relative;z-index:1}
+.hero h1{font:500 clamp(1.6rem,4.8vw,2.55rem)/1.55 var(--mincho);letter-spacing:.045em}
+.hero h1 span{display:block}.hero h1 b{font-weight:inherit;white-space:nowrap}
+.hero p{color:#eee6f1;line-height:1.95;margin-top:1.1rem;font-size:.9375rem}
+.hero p span{display:block}
+.orbit{position:absolute;right:-8rem;bottom:-8rem;width:21rem;aspect-ratio:1;border:1px solid #e7c49c70;border-radius:50%;transform:rotate(-34deg);opacity:.45;background:radial-gradient(circle at 42% 42%,#dca68359,transparent 48%)}
+.orbit::before,.orbit::after{content:"";position:absolute;border:1px solid #e7c49c70;border-radius:50%;inset:13% -6%;transform:rotate(20deg)}
+.orbit::after{inset:28% -17%;transform:rotate(20deg)}
+.orbit i{position:absolute;width:.48rem;height:.48rem;background:var(--gold);border-radius:50%;top:20%;left:18%;box-shadow:0 0 1rem #ffce99}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:0 0 1rem;list-style:none}
+.progress li{padding:.55rem 0;border-top:2px solid #d6d0e0;color:var(--muted);font-size:.8125rem;display:flex;align-items:center;justify-content:center;gap:.35rem;text-align:center}
+.progress [aria-current="step"]{border-color:var(--violet);color:var(--violet-deep);font-weight:700}
+.progress .done{border-color:#a18bb2}
+.step-index{font:600 .85rem Georgia,serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.3rem;padding:clamp(1.1rem,4vw,2rem);box-shadow:0 .7rem 2rem #30204408;min-width:0}
+.entry-card{margin-top:.9rem}
+.card h2{font:600 clamp(1.33rem,4vw,1.75rem)/1.5 var(--mincho);letter-spacing:.045em}
+.quiet,.field-note{color:var(--muted);font-size:.875rem}
+.form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:1.1rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.field{min-width:0}
+.birth-fields{grid-column:1/-1;min-width:0;margin:0;padding:0;border:0}
+.birth-fields legend{padding:0;font-size:.9rem;font-weight:700;margin-bottom:.32rem}
+.date-controls{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:.5rem}
+.generator{border-top:1px solid var(--line);padding-top:1rem}
+.generator p,.generator details{margin-bottom:.75rem}
+.generator summary{cursor:pointer;font-weight:700;margin-bottom:.65rem}
+.generator label{display:block;margin-top:.65rem}
+.generator textarea{min-height:7rem}
+#generator-message:empty{display:none}
+.field label{display:block;margin-bottom:.32rem;font-size:.9rem;font-weight:700}
+.field-label-note{font-size:.78rem;color:var(--muted);font-weight:400}
+.field-note{margin-top:.3rem}
+.control{display:block;width:100%;min-width:0;min-height:3.15rem;border:1px solid #bfb5ce;border-radius:.65rem;background:#fff;padding:.66rem .7rem}
+.control:focus{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet)}
+.control::placeholder{color:#797184}
+select.control{appearance:none;padding-right:1.9rem;background:#fff linear-gradient(45deg,transparent 50%,#6b567e 50%) calc(100% - 1rem) 50%/5px 5px no-repeat;background-image:linear-gradient(45deg,transparent 50%,#6b567e 50%),linear-gradient(135deg,#6b567e 50%,transparent 50%);background-position:calc(100% - 1rem) 50%,calc(100% - .7rem) 50%;background-size:5px 5px;background-repeat:no-repeat}
+textarea.control{min-height:6rem;resize:vertical}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:3.15rem;border-radius:.65rem;padding:.65rem .9rem;font-weight:700;text-align:center;border:1px solid transparent}
+.primary{background:var(--violet);color:white}.primary:hover{background:var(--violet-deep)}.secondary{background:#f7f3fa;color:var(--violet-deep);border-color:#d9cde4}.secondary:hover{background:#ede5f3}
+.form-actions{display:grid;gap:.65rem;margin-top:1rem}
+.notice{border-top:1px solid var(--line);margin-top:1.05rem;padding-top:.8rem;color:var(--muted);font-size:.875rem}
+.notice p+p{margin-top:.4rem}
+.error{color:#8e263b;font-weight:600;font-size:.9rem;margin-top:.7rem}
+.result-head,.survey-head{margin-bottom:1rem}
+.result-head p,.survey-head p,.complete p{margin-top:.4rem}
+.mode-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;border:1px solid var(--line);background:#ece8f3;padding:.3rem;border-radius:.85rem;margin:1rem 0}
+.mode-switcher button{min-height:3rem;border-radius:.62rem;border:1px solid transparent;background:transparent;color:var(--violet-deep);font-weight:650}
+.mode-switcher [aria-selected="true"]{background:var(--surface);border-color:#d7cbe4;box-shadow:0 2px 4px #36274f12}
+.report{font-size:1rem;line-height:1.95}
+.report h3{font:600 clamp(1.35rem,4.3vw,2rem)/1.65 var(--mincho);letter-spacing:.025em;margin:0 0 1.2rem;color:#3c2e54}
+.report .chapter{border-top:1px solid var(--line);padding-top:1.1rem;margin-top:1.3rem}
+.report h4{font:650 1.12rem/1.55 var(--sans);margin:0 0 .6rem}
+.report p+p{margin-top:.65rem}
+.report .chapter>p:first-of-type{margin-top:.35rem}
+.report.bmode .chapter{border-top:0;border-left:2px solid #c49b72;padding:.1rem 0 .1rem .9rem;margin-top:1.45rem}
+.report.bmode h3{color:#62452e}
+.report.bmode h4{color:#62452e;font-family:var(--mincho)}
+.report table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.9rem;line-height:1.65;margin:.7rem 0;overflow-wrap:anywhere}
+.report th,.report td{padding:.48rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.report th{background:#f0eaf5;color:#463258}
+.report th:first-child{width:29%}.report table:has(th:nth-child(3)){font-size:.86rem}
+.nav-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:1rem}
+.nav-actions .primary{flex:1 0 min(100%,16rem)}
+.question{margin:0 0 .75rem;padding:1rem;border:1px solid var(--line);border-radius:.9rem;min-width:0}
+.question-title{font-weight:700;line-height:1.5;display:block;margin-bottom:.6rem}
+.ratings{display:grid;gap:.65rem}
+.options{border:0;padding:0;margin:0;min-width:0}
+.options legend{font-weight:650;padding:0;margin:0 0 .3rem;color:var(--violet-deep);font-size:.9rem}
+.option{display:flex;gap:.65rem;align-items:center;padding:.5rem .6rem;min-height:2.8rem;border:1px solid var(--line);border-radius:.55rem;background:#fff;margin:.25rem 0;cursor:pointer;line-height:1.4}
+.option:has(input:checked){border-color:#846ba2;background:#f3edf8}
+.option input{margin:0;flex:0 0 auto;width:1rem;height:1rem;accent-color:var(--violet)}
+.complete .quiet{margin-top:.8rem}
+@media(max-width:360px){.wrap{width:calc(100% - 1.25rem)}.fields{grid-template-columns:1fr}.hero{min-height:18rem}.hero h1{font-size:1.48rem}.audience{font-size:.75rem}}
+@media(min-width:50rem){main{padding-top:2rem}.progress{margin-bottom:1.35rem}.entry{display:grid;grid-template-columns:1.14fr 1fr;gap:1.25rem;align-items:stretch}.entry-card{margin:0}.orbit{right:-1.5rem;bottom:-7rem;width:28rem;opacity:.67}.result-head,.survey-head{margin-bottom:1.2rem}.section-wrap{max-width:49rem;margin-inline:auto}.ratings{grid-template-columns:1fr 1fr}}
+/* ── β比較版で足したもの（2026-12-18 ルミナ） ── */
+.report .lead{color:var(--muted);font-size:.95rem;line-height:1.95;margin-bottom:.4rem}
+.report .sub{font-weight:700;color:#4b3a63;margin-top:.9rem}
+.report .catch-line{font:600 clamp(1.15rem,3.8vw,1.5rem)/1.7 var(--mincho);color:#62452e;letter-spacing:.02em}
+.report .motto{font:600 1.08rem/1.7 var(--mincho);color:#62452e;margin-top:.9rem}
+.report .model-note{font-size:.72rem;color:var(--muted);opacity:.75;text-align:right;margin-top:1.6rem}
+.panel-state{display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:2.2rem .5rem;text-align:center;color:var(--muted)}
+.panel-state.error-state{color:#8e263b}
+.spinner{width:2rem;height:2rem;border-radius:50%;border:3px solid #e2dbeb;border-top-color:var(--violet);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.footer-note{color:var(--muted);font-size:.8rem;margin-top:1.4rem;line-height:1.8}
+.dev{margin-top:1rem;border:1px dashed #b9a6cf;border-radius:1rem;padding:1rem;background:#fbf9fd;font-size:.85rem}
+.dev textarea{min-height:6rem;font-size:.75rem;line-height:1.5}
+.dev pre{white-space:pre-wrap;font-size:.75rem;background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.6rem 0}
+.dev .row{display:grid;gap:.4rem;margin-top:.7rem}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap"><div class="wordmark" aria-label="KOTONE β版"><strong>KOTONE</strong><span>β版</span></div><span class="audience">協力者向け</span></div></header>
+<main class="wrap" id="main">
+  <ol class="progress" aria-label="診断の流れ">
+    <li aria-current="step"><span class="step-index">1</span> 入力</li>
+    <li><span class="step-index">2</span> 診断結果</li>
+    <li><span class="step-index">3</span> アンケート</li>
+  </ol>
+
+  <section class="view entry" id="entry-view" aria-labelledby="intro">
+    <div class="hero">
+      <div class="orbit" aria-hidden="true"><i></i></div>
+      <div class="hero-copy">
+        <h1 id="intro" tabindex="-1"><span>自分を知る。</span><span>自分の可能性をひらく<b>AI診断</b></span></h1>
+        <p><span>あなたが持って生まれた持ち味。</span><span>あなたならではの使命。</span><span>まだ知らない自分に、出会う。</span></p>
+      </div>
+    </div>
+
+    <form id="profile" class="card entry-card" aria-labelledby="entry-title" autocomplete="off">
+      <div class="form-heading"><h2 id="entry-title" tabindex="-1">診断をはじめる</h2><p class="quiet">性別のみ任意</p></div>
+      <div class="fields">
+        <div class="field"><label for="family">姓 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="family" id="family" placeholder="例 やまだ" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="given">名 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="given" id="given" placeholder="例 はる" autocapitalize="off" spellcheck="false"></div>
+        <fieldset class="birth-fields"><legend>生年月日</legend><div class="date-controls">
+          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="1990">
+          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}">
+          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}">
+        </div></fieldset>
+        <div class="field"><label for="gender">性別 <span class="field-label-note">（任意・言葉づかいにだけ使います）</span></label><select class="control" name="gender" id="gender"><option value="回答しない">回答しない</option><option>女性</option><option>男性</option><option>その他</option></select></div>
+      </div>
+      <p id="entry-message" class="error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="primary" id="run" type="submit">診断する</button>
+        <button class="secondary" id="sample-entry" type="button">サンプル入力を使う</button>
+      </div>
+      <p class="field-note">ご自身の情報で診断を試せます。サンプル入力も使えます。</p>
+      <div class="notice">
+        <p>診断文を作るために、入力したお名前・生年月日・性別を、中継サーバーを通して AI（Anthropic 社の Claude）に送ります。</p>
+        <p>アンケートの最後に「検証用ファイルを保存」を押すと、入力内容・2つの診断文・回答が1つのファイルとしてこの端末に保存されます。開発チームに送るかどうかは、あなたが決められます。</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="view section-wrap" id="result-view" aria-labelledby="result-title" hidden>
+    <div class="card">
+      <header class="result-head">
+        <h2 id="result-title" tabindex="-1">診断結果</h2>
+        <p id="result-status" class="quiet" role="status" aria-live="polite">入力内容から診断文を作成します。</p>
+        <p id="unresolved-sounds" class="quiet" hidden></p>
+      </header>
+      <div class="mode-switcher" role="tablist" aria-label="診断文を切り替える">
+        <button type="button" role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a" title="Analysis">A モード</button>
+        <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="panel-s" tabindex="-1" title="Story">S モード</button>
+      </div>
+      <article class="report" id="panel-a" role="tabpanel" aria-labelledby="tab-a" tabindex="0"></article>
+      <article class="report bmode" id="panel-s" role="tabpanel" aria-labelledby="tab-s" tabindex="0" hidden></article>
+      <p class="footer-note">※ KOTONEは仮説を提示するツールです。当てはまるかどうかは、ご自身の体感と照らし合わせてください。</p>
+    </div>
+    <section class="dev" id="dev-panel" aria-label="開発用" hidden>
+      <strong>開発用（?dev=1）</strong>
+      <div class="row"><label for="dev-model">モデル（次に作る診断から）</label>
+        <select class="control" id="dev-model"><option value="haiku">Haiku 5.5（標準・低価格）</option><option value="sonnet">Sonnet 5.5（比較用）</option></select></div>
+      <pre id="dev-log"></pre>
+      <div class="row"><label for="dev-prompt-a">A モードの指示文</label><textarea class="control" id="dev-prompt-a" readonly></textarea></div>
+      <div class="row"><label for="dev-received-a">A モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-a" spellcheck="false"></textarea><button class="secondary" id="dev-import-a" type="button">A モードに取り込む</button></div>
+      <div class="row"><label for="dev-prompt-s">S モードの指示文</label><textarea class="control" id="dev-prompt-s" readonly></textarea></div>
+      <div class="row"><label for="dev-received-s">S モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-s" spellcheck="false"></textarea><button class="secondary" id="dev-import-s" type="button">S モードに取り込む</button></div>
+      <p id="dev-message" class="quiet" role="status"></p>
+    </section>
+    <div class="nav-actions">
+      <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
+      <button type="button" class="primary" id="open-survey" hidden>アンケートに進む</button>
+    </div>
+  </section>
+
+  <section class="view section-wrap" id="survey-view" aria-labelledby="survey-title" hidden>
+    <form class="card" id="feedback">
+      <header class="survey-head">
+        <h2 id="survey-title" tabindex="-1">アンケート</h2>
+        <p class="quiet">入力情報・診断結果・アンケート回答は、アプリの開発・検証以外の目的には使用しません。</p>
+      </header>
+      <div id="questions"></div>
+      <div class="question field"><label for="request"><span class="question-title">Q6. さらに詳しく知りたいこと、診断してほしいことがあればお書きください。（任意）</span></label><textarea class="control" name="request" id="request" rows="3"></textarea></div>
+      <div class="question field"><label for="comments"><span class="question-title">Q7. 診断についての感想やご意見があればお書きください。（任意）</span></label><textarea class="control" name="comments" id="comments" rows="3"></textarea></div>
+      <p class="quiet">入力情報、両方の診断文、アンケート回答を1つのファイル（JSON）として、この端末に保存します。</p>
+      <div class="nav-actions"><button type="button" class="secondary" id="review-result">診断結果に戻る</button><button type="submit" class="primary">検証用ファイルを保存</button></div>
+    </form>
+  </section>
+
+  <section class="view section-wrap" id="complete-view" aria-labelledby="complete-title" hidden>
+    <div class="card complete">
+      <h2 id="complete-title" tabindex="-1">ご協力ありがとうございます</h2>
+      <p>検証用ファイルの保存を始めました。</p>
+      <p class="quiet">保存先はブラウザーのダウンロード履歴で確認できます。ファイルは、案内された方法で開発チームにお送りください。</p>
+      <div class="nav-actions"><button type="button" class="secondary" id="review-feedback">回答に戻る</button><button type="button" class="primary" id="restart">最初に戻る</button></div>
+    </div>
+  </section>
+  <noscript><p>このページを操作するにはJavaScriptを有効にしてください。</p></noscript>
+</main>
+<script type="application/json" id="kotone-data">{"appVersion":"0.1","builtAt":"2026-12-18T12:37:19.157Z","versions":{"kotodama":"正本 v3.2（言霊辞書パック v0.2。注記の欄は渡さない）","soundShadow":"3.1（層1）","traitText":"0.2","numerology":"KOTONE 数秘辞書 V1.0 / 20261213（追記版）","promptA":"レイ型（β外装 2026-12-16 の指示）＋KOTONE 共通の安全の決まり","promptS":"Ⅱ改 ver0.1 の構成と決まり・数秘 V1.0 対応（β0.1）"},"proxyUrl":"https://kotone-proxy.daiya-asset-management.workers.dev","sounds":{"あ":{"label":"創造性と開拓力","talents":"創造性・リーダーシップ・行動力","duality":"","scene":"ゼロから立ち上げる／動き出しのきっかけが要る／道を切り拓く起点が必要","overuse":"準備が整う前に動き出す／勢いで周囲を引っ張る／振り返ると誰もいない","blind":"「動く＝良い」を無自覚に前提化／行動力と置き去りが同じ動作から生まれる","light":"たとえば、みんなが「いつかやりたいね」で止めていた話に、あなたは「こうなったら面白い」と先の形を思い描きます。そして、まず小さく一回やってみます。それをきっかけに、周りも動き出します。周りからは「あなたがいると、場が動くね」と声がかかります。あなた自身も、止まっているより動いているほうが自然で、落ち着きます。","shadow":"準備が整う前に走り出し、勢いのまま周りを引っ張っていきます。ふと振り返ると、ついてきている人がいません。周りからは「勝手に進めないでほしい」という声が上がります。\n動くことをそのまま良いことだと感じているぶん、前へ進む一歩が人を置いていく一歩にもなっていることに、気づきにくいことがあります。"},"い":{"label":"鋭い感受性と一点への集中力","talents":"感受性・直観力・集中力","duality":"生命力が強く、前へ出る積極性","scene":"細部のニュアンスが結果を分ける／文脈を読む／一つのことに深く入る","overuse":"刺激を受け取りすぎて動けない／他人の感情を抱える／興味のあることに入り込み、ほかが見えなくなる","blind":"受信が才能でありそのまま負荷になっている／感受性と消耗が同じ回路から生まれる","light":"たとえば、話し合いの中で、誰も気づかなかった小さな言葉の引っかかりに、あなたが気づきます。その一言で、話の向きが正されます。周りからは「よく気づいてくれたね」と感謝されます。あなたにとっては、感じたことが自然に入ってくるだけで、特別なことをしている感覚はありません。","shadow":"周りの空気や人の気持ちを受け取りすぎて、自分が動けなくなることがあります。気になることに深く入り込むと、ほかのことが目に入らなくなります。前へ出られる日と、受け取りすぎて動けない日のあいだで、波が出ることもあります。周りからは「繊細すぎて扱いにくい」と言われることもあります。\n感じ取る力そのものが、同時にあなたを疲れさせていることに、気づきにくいことがあります。"},"う":{"label":"包み込む受容性","talents":"調和性・思いやり・包容力","duality":"","scene":"荒れた場を落ち着かせる／立場間を和らげる／結論が出せない状況を抱える","overuse":"本音を飲み込む／表情と内心が一致しない／吸収したものが消化されず溜まる","blind":"和やかに見せることが役割化している／包容力と不透明さが同じ動作から生まれる","light":"たとえば、意見がぶつかってぎすぎすした場に、あなたがそっと入ると、空気がやわらぎます。結論が出ないままの話も、あなたは焦らずに受け止めておけます。周りからは「あなたがいると和むね」と言われます。あなた自身は、ぶつかる前に内側で受け止めているだけだと感じています。","shadow":"言いたいことを飲み込むうちに、表情と本心がずれていきます。受け止めたものは、消化されないまま少しずつ溜まっていきます。周りからは「何を飲み込んでいるのか分からない」と見えています。\n場を和ませることが自分の役目になっているぶん、包み込む優しさと本音の見えにくさが同じところから生まれていることに、気づきにくいことがあります。"},"え":{"label":"変化に柔軟に対応する適応力","talents":"適応力・柔軟性・多才さ","duality":"","scene":"複数の立場の間に立つ／固定役割では対応できない／場に応じて出し方を変える","overuse":"相手によって言うことが変わる／立場を明言しない／場面ごとに違う顔","blind":"合わせることを誠実さと思っている／適応と不一致が同じ動作から生まれる","light":"たとえば、立場の違う人たちのあいだに立って、それぞれに伝わる言葉で話をつなぎます。初めての場所でも、その場の空気に合わせて自然に振る舞えます。周りからは「どこにいても馴染むね」と言われます。あなた自身は、無理なく合わせているだけで、一つの役に固定されるほうが窮屈に感じます。","shadow":"相手によって言うことが少しずつ変わり、自分の立場をはっきり言わないままになります。場面ごとに違う顔を見せるので、周りからは「結局どっちの味方なの」と思われることがあります。\n相手に合わせることを誠実さだと思っているぶん、柔軟さと一貫性のなさが同じ動きから生まれていることに、気づきにくいことがあります。"},"お":{"label":"全体を捉える統合力","talents":"統合力・包容力","duality":"","scene":"複数要素を一つにまとめる／全体像が必要／対立する要素を包む","overuse":"全体を見すぎて優先順位が決まらない／自分の意思が後回し／動き出しが遅れる","blind":"全体を見ることで自分の声を消している／統合と自己喪失が同じ動作から生まれる","light":"たとえば、ばらばらだった意見や情報を、あなたが一つの全体像にまとめます。対立していた考えも、大きな枠の中で両方を生かす形に収まります。周りからは「どっしり構えていて頼もしい」と言われます。あなた自身は、全体が見えていないと落ち着かないと感じています。","shadow":"全体を見すぎて、何から手をつけるかが決まらなくなります。みんなの考えをまとめるうちに、自分の意見が後回しになり、動き出しも遅れます。周りからは「なかなか決めてくれない」という声が上がります。\n全体を見渡すことで、知らないうちに自分の声を消していることに、気づきにくいことがあります。"},"か":{"label":"瞬発的な行動力と機転","talents":"瞬発力・行動力・機転","duality":"","scene":"即座の判断と動きが要る／新しい環境に飛び込む／とっさの切り替えが要る","overuse":"考える前に言葉が出る／準備不足で動き出す／ひらめくたびに方針が変わる","blind":"速さが価値だと無自覚に思っている／瞬発力と粗雑さ、機転と方針のぶれが同じ動作から生まれる","light":"たとえば、予定外のことが起きて周りが戸惑っているとき、あなたはその場で次の手を考え、すぐに動きます。初めての環境にも、ためらわずに飛び込んでいけます。周りからは「動きが速いし、頭の回転も速いね」と言われます。あなた自身は、考えるより先に体が動いている感覚です。","shadow":"思いついたことが、考える前に言葉になって出ていきます。準備が足りないまま動き出し、ひらめくたびに進め方が変わることもあります。周りからは「もう少し考えてから言ってほしい」という声が上がります。\n速さそのものを良いことだと感じているぶん、機転と方針のぶれが同じ動きから生まれていることに、気づきにくいことがあります。"},"き":{"label":"鋭い判断力と決断力","talents":"判断力・決断力・明晰さ","duality":"","scene":"曖昧さを切る／本質を素早く見極める／決断を下す","overuse":"必要・不要を分けすぎる／切った相手を戻さない／評価で人を扱う","blind":"判断は動作だが相手には関係の終わりに見える／明晰さと冷淡さが同じ動作から生まれる","light":"たとえば、話し合いが堂々巡りになっているとき、あなたは何が大事で何がそうでないかを見極め、すっと結論を出します。迷っていた周りも、その一言で動き出せます。周りからは「判断が速くて助かる」と言われます。あなた自身は、曖昧なままにしておくほうが落ち着かないと感じています。","shadow":"必要なものとそうでないものを、分けすぎてしまうことがあります。一度「違う」と判断した相手との関係を、元に戻さないこともあります。周りからは「急に冷たくなった」と受け取られます。\nあなたにとっては一つの判断でも、相手には関係の終わりに見えていることに、気づきにくいことがあります。"},"く":{"label":"内側で深める醸成力","talents":"探究力・研究力・醸成力","duality":"","scene":"時間をかけて深める／外に出す前に熟成させる／一つのテーマを長く研究する","overuse":"いつまでも外に出さない／完成を先延ばしにする／言いたいことを溜め込む","blind":"熟成と隠蔽が同じ動作になっている／深さと不可視が同じ構造から生まれる","light":"たとえば、一つのテーマを、何年もかけてじっくり深めていきます。すぐに答えを出さず、自分の中で温めてから形にするので、出てくるものには独特の深みがあります。周りからは「独自の世界を持っているね」と言われます。あなた自身は、急いで出すと中身が薄くなると感じています。","shadow":"温めている時間が長くなり、いつまでも外に出さないことがあります。完成を先に延ばし、言いたいことも胸の内に溜めていきます。周りからは「何をやっているのか分からない」と見えています。\nじっくり熟成させることが、そのまま周りから見えなくなることにつながっているのに、気づきにくいことがあります。"},"け":{"label":"気配りと察する力","talents":"気配り・察する力・直感力","duality":"","scene":"言語化されない空気を読む／先回りして動く／見えない領域を感知する","overuse":"察したことを事実と思い込む／確認せずに動く／意図を勝手に読み替える","blind":"察しは推測であって事実ではない／直感と思い込みが同じ動作から生まれる","light":"たとえば、誰かが言い出しにくそうにしているとき、あなたはその空気を察して、先回りして動きます。言葉にされない困りごとにも、自然と手が伸びます。周りからは「よく気がつくね」と言われます。あなたにとって察することは自然な動きで、察しないでいるほうが難しいくらいです。","shadow":"察したことを、確かめないまま事実だと思い込むことがあります。相手の気持ちを先に読んで動いた結果、相手の意図とずれていきます。周りからは「そういうつもりじゃなかった」と言われます。\n察する力は推測であって、事実とは限らないことに、気づきにくいことがあります。"},"こ":{"label":"責任感と誠実さ","talents":"責任感・堅実性・誠実さ","duality":"","scene":"約束を最後まで果たす／継続的な信頼が求められる／責任の所在を明確にする","overuse":"抱えきれない量を一人で持つ／助けを求めず倒れる／他人にも同じ基準を求める","blind":"責任を手放せないこと自体が重さになる／誠実さと閉鎖性が同じ動作から生まれる","light":"たとえば、引き受けたことは、どんなに手間がかかっても最後まで果たします。約束をきちんと守り続けるので、周りは安心して物事を託せます。周りからは「あなたに任せれば大丈夫」と言われます。あなた自身も、引き受けた以上は最後までやるのが当然だと感じています。","shadow":"一人では抱えきれない量を、誰にも頼らずに持ち続けることがあります。限界まで助けを求めず、ある日ぷつりと倒れてしまいます。同じ基準を、周りの人にも求めてしまうこともあります。周りからは「一人で抱え込まないで」と声がかかります。\n責任を手放せないこと自体が、あなたを重くしていることに、気づきにくいことがあります。"},"さ":{"label":"爽やかで客観的な分析力","talents":"分析力・客観性・爽やかさ","duality":"束縛を嫌い、とらわれない自由さ","scene":"混乱した情報を整理する／感情と事実を分ける／筋道を立てて説明する","overuse":"感情を議題から外す／正論で場を整える／熱が上がるのも冷めるのも早い","blind":"論理の正しさを誠実さと思っている／客観性と無情、さっぱりさと冷めやすさが同じ動作から生まれる","light":"たとえば、情報が入り乱れて話が混乱しているとき、あなたは事実と気持ちを分け、筋道を立てて整理します。説明が分かりやすいので、聞いている人の頭もすっきりします。周りからは「話がさっぱりしていて分かりやすい」と言われます。あなた自身は、感情より先に物事の組み立てが見えてきます。","shadow":"話し合いから、人の気持ちを外してしまうことがあります。正しい理屈で場をまとめ、熱が上がるのも冷めるのも早めです。とらわれない自由さが、関わりを途中で手放す形で出ることもあります。周りからは「正しいけれど冷たい」と見えています。\n理屈の正しさを誠実さだと思っているぶん、さっぱりした客観性と冷たさが同じ動きから生まれていることに、気づきにくいことがあります。"},"し":{"label":"信念を曲げない一貫性","talents":"信念・一貫性・忍耐力","duality":"感情を表に出さない、静かな佇まい","scene":"長期目標に流されず動く／軸を示す／本質的な正しさが問われる","overuse":"相手の論点を受け取らず自分の結論に戻す／「それは分かるが」で巻き戻す／前提を再設計しない","blind":"誠実に筋を通しているつもりで対話を閉じている／誠実さと閉鎖性が同じ動作から生まれる","light":"たとえば、周りの意見が揺れ動くなかでも、あなたは長い目で見た目標から外れずに進みます。迷ったときに立ち返る軸を示せるので、周りも方向を見失いません。周りからは「一本筋が通っている」と言われます。あなた自身は、揺らがない軸があるのが自然だと感じています。","shadow":"相手の話を聞いても、最後は自分の結論に戻ってしまうことがあります。「それは分かるけれど」と言って、話を元の場所へ巻き戻します。静かで落ち着いた佇まいのせいで、押し切っていることが周りにも自分にも伝わりにくくなります。周りからは「何を言っても聞いてくれない」という声が上がります。\n誠実に筋を通しているつもりで、対話の扉を閉じていることに、気づきにくいことがあります。"},"す":{"label":"摩擦なく流れを通す調整力","talents":"調整力・整流力","duality":"","scene":"衝突が起きそうな場面を滑らかに通す／流れを止めずに調整／摩擦を減らす","overuse":"本音を通さず整える／問題を表面化させず流す／一つのことに粘らず次へ移る","blind":"整えることが役割化し、衝突回避と本音不在が区別つかない／調整と回避が同じ動作から生まれる","light":"たとえば、意見がぶつかりそうな場面で、あなたは流れを止めずに話を調整し、角を立てずに前へ進めます。いつの間にか、場が穏やかなまま物事が片づいています。周りからは「あなたがいると場が荒れない」と言われます。あなた自身は、摩擦が起きる前に整えているだけだと感じています。","shadow":"本音を通さないまま、話を整えてしまうことがあります。問題を表に出さずに流し、一つのことに粘らず次へ移ります。周りからは「整えてくれるのはいいけれど、あなたの意見は？」と聞かれます。\n整えることが自分の役目になっているぶん、衝突を避けることと本音を出さないことの区別が、つきにくくなることがあります。"},"せ":{"label":"曲がったことを嫌う、澄んだまっすぐさ","talents":"正義感・誠実さ・倫理性","duality":"","scene":"曲がったものを正す／誠実さが問われる／倫理的判断が要る","overuse":"正しさで相手を測る／事情を受け取らず裁く／自分にも厳しくて疲弊する","blind":"正義感が相手には圧力になっている／倫理性と裁きが同じ動作から生まれる","light":"たとえば、間違ったことが見過ごされそうなとき、あなたはきちんと声を上げて正します。誠実さが問われる場面ほど、あなたの判断が頼りにされます。周りからは「筋が通っている」と言われます。あなた自身は、曲がったことをそのままにしておけないと感じています。","shadow":"正しさを物差しにして、相手を測ってしまうことがあります。相手の事情を聞く前に、白黒をつけてしまいます。自分にも厳しいので、気づかないうちに疲れていきます。周りからは「そこまで厳しくしなくても」という声が上がります。\nあなたの正義感が、相手には圧力として届いていることに、気づきにくいことがあります。"},"そ":{"label":"陰で支える献身性","talents":"サポート力・献身性・持続支援力","duality":"","scene":"表に出ず全体を支える／長期的に支え続ける／主張せず機能を果たす","overuse":"自分の希望を言わない／支えることが自分を消すことになる／突然燃え尽きる","blind":"献身と自己消失が同じ動作になっている／サポート力と自己喪失が同じ構造から生まれる","light":"たとえば、表に出ることなく、全体がうまく回るように細かな準備を整えます。長いあいだ変わらず支え続けるので、気づけばみんながあなたを頼りにしています。周りからは「縁の下の力持ちだね」と言われます。あなた自身は、目立つより支えているほうが自然だと感じています。","shadow":"自分の希望を口にしないまま、支える側に回り続けることがあります。支えることが、いつの間にか自分を消すことになっていきます。ある日、力尽きたように手を引いてしまうこともあります。周りからは「急にいなくなった」と驚かれます。\n支えることと自分を消すことが同じ動きになっていることに、気づきにくいことがあります。"},"た":{"label":"確定させる安定性","talents":"確定力・安定性・責任感","duality":"","scene":"曖昧さを確かなものにする／ぐらつく状況に起点を置く／揺るがない土台を作る","overuse":"決めたものを再設計しない／状況が変わっても前提を保持する／何でも自分で決めて人に任せない","blind":"決めて安定させる動作が、変えられない状態に反転している／安定と硬直が同じ動作から生まれる","light":"たとえば、話がふわふわと定まらないとき、あなたは「ここまでは決まり」と区切りをつけ、確かな足場を作ります。その足場があるので、周りも安心して次に進めます。周りからは「あなたがいると安定する」と言われます。あなた自身は、決まっていない状態のほうが落ち着かないと感じています。","shadow":"一度決めたことを、状況が変わっても見直さないことがあります。前提が変わっても元のやり方を守り、何でも自分で決めて人に任せません。周りからは「前提が変わったのに動かない」という声が上がります。\n決めて安定させる動きが、変えられない状態へと裏返っていることに、気づきにくいことがあります。"},"ち":{"label":"細やかに気づく鋭敏さ","talents":"鋭敏さ・緻密さ・細やかな気配り","duality":"","scene":"細かな違いを察知する／緻密さが結果を分ける／人が見落とすことに気づく","overuse":"鋭さが相手を刺す指摘になる／先回りして尽くしすぎ、自分が消耗する／細部にこだわって気持ちが内にこもる","blind":"鋭く気づく動作が、そのまま刺す動作にも、尽くしすぎる動作にもなる／鋭敏さと鋭角、気配りと消耗が同じ動作から生まれる","light":"たとえば、ほかの人が見落とした小さな違いに、あなたはすぐ気づきます。その気づきのおかげで、大きな失敗が未然に防がれます。周りからは「よく気がつくね、鋭いね」と言われます。あなた自身は、細かいところが勝手に目に入ってくるので、見過ごすほうが難しいと感じています。","shadow":"鋭い気づきが、そのまま相手を刺す指摘になることがあります。先回りして尽くしすぎ、自分が消耗していきます。細かいことにこだわるうちに、気持ちが内にこもることもあります。周りからは「言うことが鋭くて痛い」と言われます。\n鋭く気づく動きが、刺す動きにも、尽くしすぎる動きにもなっていることに、気づきにくいことがあります。"},"つ":{"label":"圧を溜めて貫く突破力","talents":"貫通力・集中持続力・突破力","duality":"","scene":"抵抗を突破する／一つの目標に集中する／長期で圧を保つ","overuse":"目標以外の情報が入らなくなる／周囲のペースを無視する／止まるべき場面で止まれない","blind":"貫く動作が周囲を押しのける動作になる／集中と視野喪失が同じ動作から生まれる","light":"たとえば、壁にぶつかって周りが諦めかけているときも、あなたは目標から目を離さず、粘り強く押し続けます。長い時間をかけても力を落とさないので、最後には道が開けます。周りからは「芯が強いね」と言われます。あなた自身は、やり抜かないと終わった気がしないと感じています。","shadow":"目標に集中するあまり、それ以外のことが目に入らなくなります。周りのペースを置いたまま、止まるべき場面でも進み続けます。周りからは「置いていかないでほしい」という声が上がります。\n貫く力が、周りを押しのける力にもなっていることに、気づきにくいことがあります。"},"て":{"label":"工夫と改善の手腕","talents":"技術力・器用さ・工夫心","duality":"","scene":"具体的に形にする／工夫と改善を繰り返す／実装と運用が要る","overuse":"他人に任せられず自分でやり直す／細部を触りすぎて全体が遅れる／工夫が自己目的化する","blind":"器用さが他人を排除する動作になる／技術力と独占が同じ動作から生まれる","light":"たとえば、アイデアの段階で止まっていることを、あなたは手を動かして具体的な形にします。使ってみては直し、工夫を重ねるので、仕上がりがどんどん良くなります。周りからは「手が早くて器用だね」と言われます。あなた自身は、手を動かしているのが自然で、ただ見ているほうが落ち着きません。","shadow":"人に任せたことを、結局自分でやり直してしまうことがあります。細かいところに手を入れすぎて、全体が遅れることもあります。工夫すること自体が、目的になっていきます。周りからは「任せてくれない」という声が上がります。\n器用さが、ほかの人の出番を奪う動きにもなっていることに、気づきにくいことがあります。"},"と":{"label":"広く見渡して着実に形にする力","talents":"俯瞰力・バランス感覚・着実さ","duality":"","scene":"全体を公平に見渡す／偏りを直す／決めたことを着実に守り通す","overuse":"公平さを重んじるあまり決められない／守りに入って動かない／自分から動かず、来たものにだけ応じる","blind":"釣り合いを取る動作が、決めない動作に反転している／バランス感覚と決断保留が同じ動作から生まれる","light":"たとえば、意見が一方に偏りそうなとき、あなたは全体を見渡して、公平な落としどころを探します。決めたことは着実に守り通すので、周りも安心して進められます。周りからは「冷静で、ぶれないね」と言われます。あなた自身は、釣り合いが取れているときに安心を感じます。","shadow":"公平さを大事にするあまり、なかなか決められないことがあります。守りに入って動かず、来たものにだけ応じる形になります。周りからは「で、結局どうするの」と聞かれます。\n釣り合いを取る動きが、決めずにおく動きへと裏返っていることに、気づきにくいことがあります。"},"な":{"label":"柔らかく場に溶け込む調和力","talents":"調和性・共感力・柔軟性","duality":"","scene":"場の温度を和らげる／異なる人の間に入る／無理なく溶け込む","overuse":"表面だけ同意する／内側で別の判断をしている／本音と態度が一致しない","blind":"調和の動作が内側の分離を作る／柔軟さと不一致が同じ動作から生まれる","light":"たとえば、初対面の人ばかりの場でも、あなたは無理なく溶け込み、場の温度をやわらげます。考え方の違う人のあいだにも、自然に入っていけます。周りからは「あなたがいると場が和むね」と言われます。あなた自身は、波風を立てるほうが不自然で、柔らかくいるのが普通だと感じています。","shadow":"表面では同意しながら、内側では別の判断をしていることがあります。態度と本音が、少しずつずれていきます。周りからは「表と内側が違う」と見えてしまいます。\n場に合わせる柔らかさが、内側との食い違いを生んでいることに、気づきにくいことがあります。"},"に":{"label":"人を和ませる信頼感","talents":"和やかさ・信頼感・集中力","duality":"","scene":"張りつめた場をゆるめる／頼られ、支える役を任される／興味のあることに深く入る","overuse":"和ませようとして言うべきことを言わない／頼まれると断れず、引き受けすぎる／締めるべき場面でもゆるいままにする","blind":"和ませる動作と、緩めすぎる動作が同じものになっている／信頼に応えることと断れないことが同じ動作から生まれる","light":"たとえば、張りつめた空気の場でも、あなたがいるとふっと緊張がゆるみます。頼られることが多く、支える役を任されても、温かく応えます。周りからは「そばにいると安心する」と言われます。あなた自身は、頼られると応えたくなるのが自然だと感じています。","shadow":"和ませようとして、言うべきことを飲み込むことがあります。頼まれると断れずに、引き受けすぎてしまいます。締めるべき場面でも、ゆるいままにしておきます。周りからは「いい人だけれど、締まらない」と言われます。\n信頼に応えることと断れないことが、同じ動きから生まれていることに、気づきにくいことがあります。"},"ぬ":{"label":"深く潜って極める専門性","talents":"専門性・徹底性・深掘り力","duality":"","scene":"一つのことを極める／表面でなく本質に向かう／長い時間をかけて深める","overuse":"外の文脈を遮断する／自分の専門以外を軽視する／決めた進め方を切り替えられない","blind":"深める動作が外を閉じる動作になる／専門性と閉鎖性が同じ動作から生まれる","light":"たとえば、一つのことに長い時間をかけて向き合い、表面ではなく本質まで掘り下げていきます。積み重ねた深さは、ほかの人には真似のできない強みになります。周りからは「本当に深いね」と言われます。あなた自身は、広く浅くより、深めているほうが自然だと感じています。","shadow":"深く潜るうちに、外の話が耳に入らなくなることがあります。自分の専門以外を軽く見て、決めた進め方を切り替えられません。周りからは「外の話が通じない」という声が上がります。\n深める動きが、外への扉を閉じる動きにもなっていることに、気づきにくいことがあります。"},"ね":{"label":"根を張る継続力","talents":"継続力・基礎構築・忍耐力","duality":"","scene":"基礎を固める／長期的に積み重ねる／根っこから支える","overuse":"根を張りすぎて動けない／変化を拒む／新しい状況への適応が遅れる","blind":"継続の動作が変化拒否に反転する／忍耐と停滞が同じ動作から生まれる","light":"たとえば、目立たない基礎づくりを、あなたはこつこつと積み重ねていきます。土台がしっかりしているので、あとから大きなものを載せても揺らぎません。周りからは「地道で頼もしい」と言われます。あなた自身は、急ぐより先に土台を作りたいと感じています。","shadow":"根を深く張るあまり、動けなくなることがあります。変化を受け入れにくく、新しい状況になじむのに時間がかかります。周りからは「いつまで変わらないつもり？」と言われます。\n続ける力が、変わらずにいようとする力へと裏返っていることに、気づきにくいことがあります。"},"の":{"label":"自分のペースを保つ、温かな自由さ","talents":"自由性・温かさ","duality":"","scene":"決まった枠に縛られず進む／自分のペースで質を保つ／場に柔らかな温度を足す","overuse":"自分のペースを崩さず、周りの歩調に合わせない／自分で決めたルールを人にも当てはめる／親しい相手にだけ強く出る","blind":"自分の流儀を守る動作が、周りを待たせる動作になっている／自由さと歩調のずれが同じ動作から生まれる","light":"たとえば、決まった型にしばられず、自分なりのやり方で物事を進めます。急かされない環境では、質の高い仕事を落ち着いて仕上げます。周りからは「マイペースだけど、温かいね」と言われます。あなた自身は、自分の流儀で進めるときにいちばん力が出ると感じています。","shadow":"自分のペースを崩さず、周りの歩調に合わせないことがあります。自分で決めたルールを、人にも当てはめてしまいます。親しい相手にだけ、強く出ることもあります。周りからは「こっちの都合も考えて」という声が上がります。\n自分の流儀を守る動きが、周りを待たせる動きにもなっていることに、気づきにくいことがあります。"},"は":{"label":"晴れやかに広がる開放感","talents":"晴れやかさ・開放感・波及力","duality":"","scene":"沈んだ場を明るくする／深刻さを笑い飛ばす／明るさを周りへ広げる","overuse":"失敗をなかったことにして先へ進む／深刻な問題を軽く扱う／細かい詰めを見落とす","blind":"明るく放つ動作が、問題から目をそらす動作にもなる／晴れやかさと棚上げが同じ動作から生まれる","light":"たとえば、沈んだ空気の場で、あなたが明るく声をかけると、周りの表情がほぐれます。深刻な話も「なんとかなるよ」と笑って受け止めます。周りからは「あなたがいると場が明るくなる」と言われます。あなた自身は、たいていのことはどうにかなると思えています。","shadow":"失敗をなかったことにして、先へ進んでしまうことがあります。深刻な問題を軽く扱い、細かい詰めを見落とします。周りからは「笑ってごまかさないで」と言われます。\n明るく前を向く動きが、問題から目をそらす動きにもなっていることに、気づきにくいことがあります。"},"ひ":{"label":"周囲を照らす表現力","talents":"表現力・カリスマ性・影響力","duality":"","scene":"存在で場を照らす／表現で人を動かす／影響力を発揮する","overuse":"場の注意を自分に集める／他者の表現を遮る／目立つこと自体が目的化する","blind":"放射する動作が中心化に反転する／表現力と自己中心性が同じ動作から生まれる","light":"たとえば、あなたが話し始めると、自然と人の目が集まります。伝え方に力があるので、聞いた人が動き出します。周りからは「人を引きつける力があるね」と言われます。あなた自身は、思いを抑えているほうが不自然で、表に出しているのが自然だと感じています。","shadow":"場の注目を、自分に集めてしまうことがあります。ほかの人が話す機会を遮り、目立つこと自体が目的になっていきます。周りからは「また自分の話？」と言われます。\n周りを照らす表現力が、自分を中心にする動きへと裏返っていることに、気づきにくいことがあります。"},"ふ":{"label":"自然体で人を受け止める柔らかさ","talents":"自然体・柔らかさ・度量の広さ","duality":"","scene":"力まず自然に居る／人を柔らかく受け止める／押しつけがましくなく和らげる","overuse":"何でも受け止めて線を引かない／嫌なことも争わずに受け流す／不満を言わず、察してほしいまま黙る","blind":"度量の広さと、線を引かないことが同じ動作になる／自然体と受け流しが同じ構造から生まれる","light":"たとえば、力まずにそこにいるだけで、周りの人がほっとします。押しつけがましさがなく、どんな話も柔らかく受け止めます。周りからは「一緒にいると楽だね」と言われます。あなた自身は、力を入れないほうが自然で、たいていのことは受け止められると感じています。","shadow":"何でも受け止めて、線を引かないことがあります。嫌なことも争わずに受け流し、不満を言わないまま、察してほしいと黙ってしまいます。周りからは「本当はどう思っているの？」と聞かれます。\n器の広さと、線を引かないことが同じ動きになっていることに、気づきにくいことがあります。"},"へ":{"label":"方向を指し示す指向力","talents":"方向感覚・指向力・目標設定力","duality":"","scene":"目標を明確に示す／方向性を決める／人を導く","overuse":"決めた方向から外れない／他の選択肢を検討しない／人と違う方へ意地で進む","blind":"指向性が視野狭窄に反転する／方向感覚と硬直が同じ動作から生まれる","light":"たとえば、みんなが行き先を決められずにいるとき、あなたは「こっちへ進もう」と目標をはっきり示します。進む方向が見えるので、周りも迷わずについていけます。周りからは「方向が見えている人だね」と言われます。あなた自身は、行き先が定まっていないと動けないと感じています。","shadow":"一度決めた方向から、外れられなくなることがあります。ほかの選択肢を検討せず、人と違う道でも意地で進みます。周りからは「決めた先しか見えていない」と言われます。\n方向を指し示す力が、視野を狭める力へと裏返っていることに、気づきにくいことがあります。"},"ほ":{"label":"温かく包む受容性","talents":"温かさ・受容性","duality":"","scene":"場を和ませる／受け入れる／温度を保つ","overuse":"境界を作らない／誰でも受け入れて消耗する／嫌なことを嫌と言えない","blind":"受容と無防備が同じ動作になる／温かさと搾取されやすさが同じ構造から生まれる","light":"たとえば、うまくいかずに落ち込んでいる人を、あなたは責めずにそのまま受け入れます。あなたのそばでは、誰もが安心して力を抜けます。周りからは「温かい人だね」と言われます。あなた自身は、拒むほうが不自然で、包み込むのが普通だと感じています。","shadow":"自分と相手のあいだに、境目を作らないことがあります。誰でも受け入れて、知らないうちに消耗していきます。嫌なことを、嫌と言えないままです。周りからは「優しすぎて心配」と言われます。\n受け入れる温かさが、無防備さと同じ動きから生まれていることに、気づきにくいことがあります。"},"ま":{"label":"円満にまとめる調和力","talents":"円満さ・調和力","duality":"芯はまっすぐで、曲がったことを嫌う","scene":"全体をバランスよくまとめる／円満に収める／内側から調和を作る","overuse":"本質的な対立を表に出さない／歪みを内側に溜め込む／全員を立てようとして決められない","blind":"円満と回避が同じ動作になる／調和力と未決が同じ構造から生まれる","light":"たとえば、考えの違う人たちの意見を、あなたはバランスよくまとめ、円く収めます。誰も置き去りにしない形で話がまとまるので、みんなが納得できます。周りからは「まとめ上手だね」と言われます。あなた自身は、角が立つと落ち着かず、円く収めるのが自然だと感じています。","shadow":"本当にぶつかるべき対立を、表に出さないことがあります。ゆがみを内側に溜め込み、全員を立てようとして決められません。溜め込んだものが限界に来たとき、急に曲げない態度として出ることもあります。周りからは「角は立たないけれど、決まらない」と言われます。\n円く収める動きと、ぶつかることを避ける動きが同じになっていることに、気づきにくいことがあります。"},"み":{"label":"細部まで鋭く捉える観察眼と感性","talents":"観察眼・感性・柔軟さ","duality":"一歩引いた位置から、場を明るく支える","scene":"細部まで見る／細かな違いを感じ取る／一歩引いた位置から場を支える","overuse":"見すぎて動き出せない／観察したまま介入しない／合わせすぎて情に流される","blind":"観察と不動が同じ動作になる／観察眼と傍観、柔軟さと流されやすさが同じ構造から生まれる","light":"たとえば、一歩引いた位置から場を見渡し、人の表情の小さな変化まで感じ取ります。その観察があるので、さりげなく場を支えられます。周りからは「よく見ているね」と言われます。あなた自身は、見えないふりができず、観察が自然に始まっていると感じています。","shadow":"見ることに集中しすぎて、動き出せないことがあります。気づいていても手を出さないまま、合わせすぎて情に流されることもあります。周りからは「見ているだけで何もしない」と言われます。\nよく見る力が、見ているだけで動かないことにもつながっていることに、気づきにくいことがあります。"},"む":{"label":"内に蓄えて深める内省力","talents":"内省深化力・蓄積力・精神的持久力","duality":"","scene":"深く考える／外に出さず保持する／長期で精神的に持つ","overuse":"外に出さず溜め続ける／一人で抱え込む／自分の殻に閉じこもる","blind":"内省と孤立が同じ動作になる／蓄積と閉塞が同じ構造から生まれる","light":"たとえば、物事をすぐに言葉にせず、自分の内側でじっくり考え抜きます。長い時間をかけて蓄えたものは、揺らがない考えになります。周りからは「考えが深いね」と言われます。あなた自身は、外に出すと薄まる気がして、内側で深めるほうが自然だと感じています。","shadow":"外に出さないまま、溜め続けることがあります。一人で抱え込み、自分の殻に閉じこもってしまいます。周りからは「何を考えているのか分からない」と見えています。\n内側で深める動きが、人から離れていく動きにもなっていることに、気づきにくいことがあります。"},"め":{"label":"大切なものを守り、取り次ぐ力","talents":"大切なものを守る力・取り次ぐ力・一歩引いた冷静さ","duality":"","scene":"大切な人や物を守る／人と人のあいだを取り次ぐ／一歩引いて冷静に見る","overuse":"身内やお気に入りとそれ以外で態度を分ける／誰にでも感じよくして本心を見せない／大切な領域に触れられると急に強く出る","blind":"守る動作が、内と外を分ける動作にもなる／取り次ぐ柔らかさと八方美人が同じ動作から生まれる","light":"たとえば、大切な人や物事を、あなたはさりげなく守ります。人と人のあいだに立って、角を立てずに話を取り次ぎ、一歩引いた冷静な目で場を見ています。周りからは「控えめだけれど頼れるね」と言われます。あなた自身は、前に出るより間にいるほうが自然だと感じています。","shadow":"身内や気に入った相手と、それ以外とで態度を分けることがあります。誰にでも感じよく接しながら、本心は見せません。大切な領域に踏み込まれると、急に強く出ることもあります。周りからは「誰にでもいい顔をする」と言われます。\n大切なものを守る動きが、内と外を分ける動きにもなっていることに、気づきにくいことがあります。"},"も":{"label":"大切なものを保ち続ける継続性","talents":"保持持続力・継続力・安定維持力","duality":"","scene":"状態を維持する／長期的に保持する／変わらずに在る","overuse":"価値がなくなったものも手放さない／状況が変わっても同じ対応を続ける／人に頼れず自分で抱える","blind":"保持と執着が同じ動作になる／継続力と変化拒否が同じ構造から生まれる","light":"たとえば、長く続いてきた習慣や関係を、あなたは変わらずに守り続けます。いつ会っても同じように迎えてくれるので、周りは安心できます。周りからは「変わらない安心感があるね」と言われます。あなた自身は、保ち続けているのが自然で、手放すと崩れてしまう気がしています。","shadow":"役目を終えたものも、手放せないことがあります。状況が変わっても同じ対応を続け、人に頼れずに一人で抱えます。周りからは「手放せないまま古くなっている」と言われます。\n保ち続ける動きと、執着する動きが同じになっていることに、気づきにくいことがあります。"},"や":{"label":"一途に目標へ向かう達成力","talents":"達成力・一途さ・集中力","duality":"","scene":"決めた方向へまっすぐ進む／一つのことに打ち込む／集中して終わらせる","overuse":"決めた方向以外の選択肢を見ない／関心のないことには徹底して無関心／熱中してもすぐ次の目標へ移る","blind":"一途さと狭さが同じ動作になる／達成力と選択肢喪失が同じ構造から生まれる","light":"たとえば、一度これと決めたら、寄り道をせずにまっすぐ取り組みます。集中して最後まで終わらせるので、成果がはっきり形になります。周りからは「決めたらまっすぐだね」と言われます。あなた自身は、行き先が見えているなら最短で進みたいと感じています。","shadow":"決めた方向以外の選択肢を、見なくなることがあります。関心のないことには徹底して無関心になり、熱中したかと思うと、すぐ次の目標へ移ります。周りからは「ほかにも道はあるよ」と言われます。\n一途さと視野の狭さが、同じ動きから生まれていることに、気づきにくいことがあります。"},"ゆ":{"label":"しなやかな弾力性","talents":"しなやかさ・弾力性・流動対応","duality":"","scene":"固定せず形を変える／弾力的に動く／流れを失わない","overuse":"立場が定まらない／核となる判断を持たない／内に秘めた思いを人に見せず、耳も貸さなくなる","blind":"しなやかさと無軸が同じ動作になる／流動対応と芯の喪失が同じ構造から生まれる","light":"たとえば、予定が大きく変わっても、あなたは形を変えながら柔らかく対応します。押されてもしなやかに戻るので、困難の中でも流れを失いません。周りからは「折れない人だね」と言われます。あなた自身は、固めないほうが動きやすく、揺れているのが普通だと感じています。","shadow":"立場が定まらないまま、核となる判断を持たないことがあります。内に秘めた思いを見せず、人の話に耳を貸さなくなることもあります。周りからは「結局どっちなの？」と言われます。\nしなやかさと軸のなさが、同じ動きから生まれていることに、気づきにくいことがあります。"},"よ":{"label":"大きく受け止める包容力","talents":"包容力・視野の広さ・成しとげる力","duality":"","scene":"人や物事を大きく受け止める／大きな枠組みで捉える／決めたことを最後までやり切る","overuse":"受け止めすぎて全部を背負う／やり切ることにこだわって引き返せない／強く出て周りとぶつかる","blind":"大きく受け止める動作が、背負い込む動作に反転している／包容力と抱え込み、成しとげる力と引き返せなさが同じ動作から生まれる","light":"たとえば、まとまりのない意見や頼みごとも、あなたは大きな枠で受け止めて引き受けます。受け止めたことは最後までやり切るので、周りは安心して任せられます。周りからは「器が大きくて頼りになる」と言われます。あなた自身は、受け止めた以上は責任を持ちたいと感じています。","shadow":"受け止めすぎて、全部を背負い込むことがあります。やり切ることにこだわって引き返せず、強く出て周りとぶつかることもあります。周りからは「全部ひとりで背負わなくても」と声がかかります。\n大きく受け止める動きが、背負い込む動きへと裏返っていることに、気づきにくいことがあります。"},"ら":{"label":"外に向けて流れを作る発信力","talents":"展開力・発信力・拡散力","duality":"","scene":"外に向けて広げる／流れを作る／情報や動きを展開する","overuse":"考える前に出す／深めずに広げる／人の言葉をそのまま受け取って広げる","blind":"発信と浅さが同じ動作になる／展開力と未消化が同じ構造から生まれる","light":"たとえば、いいと思ったことを、あなたはすぐに周りへ伝え、話の流れを作ります。情報や動きが次々と広がり、人が集まり始めます。周りからは「発信力があるね」と言われます。あなた自身は、内に溜めておくほうが苦しく、外に出しているのが自然だと感じています。","shadow":"考えがまとまる前に、外へ出してしまうことがあります。深めないまま広げたり、人から聞いたことをそのまま流したりします。周りからは「言いっぱなし」と言われます。\n広げる力と、深めきらない浅さが同じ動きから生まれていることに、気づきにくいことがあります。"},"り":{"label":"物事を整え、一直線に進む力","talents":"整理力・意志の強さ・一直線に進む推進力","duality":"","scene":"物事を整えて筋を通す／目的へ向かって一直線に進む／ぶれずにやり抜く","overuse":"型から外れるものを許さない／突っ走って周りを振り回す／人の意見が耳に入らなくなる","blind":"まっすぐ進む動作が、周りを置いていく動作になる／推進力と突っ走り、整理力と型の押し付けが同じ動作から生まれる","light":"たとえば、散らかった物事をきちんと整えて筋を通し、目的に向かってまっすぐ進めます。ぶれずにやり抜くので、物事が速く片づきます。周りからは「意志が強くて、進むのが速い」と言われます。あなた自身は、乱れているほうが落ち着かず、決めた方向へ進んでいるのが自然だと感じています。","shadow":"決めた型から外れるものを、許せなくなることがあります。突っ走って周りを振り回し、人の意見が耳に入らなくなります。周りからは「ついていけない」という声が上がります。\nまっすぐ進む動きが、周りを置いていく動きにもなっていることに、気づきにくいことがあります。"},"る":{"label":"取り込んで巡らせる吸収力","talents":"吸収力・循環させる力","duality":"人を巻き込んで、みんなで動くのを楽しむ","scene":"知識や情報を集める／取り込んだものを巡らせて生かす／新しいものを素早く吸収する","overuse":"集めるだけで形にしない／同じところを考えが回り続ける（堂々巡り）／計画が実現しなくても気に留めない／取り込むものが次々変わって落ち着かない","blind":"取り込む動作が、出さずに内で巡らせ続ける動作になっている／吸収力と未着地、循環と堂々巡りが同じ動作から生まれる","light":"たとえば、新しい分野に出会うと、あなたは知識や情報を素早く取り込みます。集めたものを頭の中で巡らせて、ほかのことに生かします。周りからは「本当によく知っているね」と言われます。あなた自身は、知らないことがあると取り込みたくなり、集めているのが自然だと感じています。","shadow":"集めるだけで、形にしないまま終わることがあります。同じところを考えが回り続け、取り込むものも次々変わって落ち着きません。人を巻き込んで始めたことが、自分の中では情報集めのまま終わることもあります。周りからは「集めて終わり？」と言われます。\n取り込む動きが、外に出さずに内で巡らせ続ける動きになっていることに、気づきにくいことがあります。"},"れ":{"label":"場の流れを読む力","talents":"流れを読む力・凛とした佇まい","duality":"","scene":"時代や場の流れを読む／流れを止めずになめらかに通り抜ける／凛として整った佇まいでいる","overuse":"どこにも深く留まらず、流れに合わせて立ち位置を変える／隙を見せず、本音を出さない／地味な作業を後回しにする","blind":"引っかからずに通り抜ける動作が、深く関わらない動作にもなる／凛とした佇まいと近寄りがたさが同じ構造から生まれる","light":"たとえば、場の空気や時代の流れを読み取り、引っかからずになめらかに物事を進めます。いつも整った佇まいでいるので、慌ただしい場でも落ち着きを保てます。周りからは「すっとしていて、場がよく見えている」と言われます。あなた自身は、流れが見えていると動きやすいと感じています。","shadow":"どこにも深く留まらず、流れに合わせて立ち位置を変えることがあります。隙を見せず、本音を出しません。地味な作業は、後回しになりがちです。周りからは「本音が見えない」と言われます。\n引っかからずに通り抜ける動きが、深く関わらない動きにもなっていることに、気づきにくいことがあります。"},"ろ":{"label":"途切れずに進み続ける持続力","talents":"持続力・一途さ・パワフルさ","duality":"","scene":"長く続ける力が要る／決めた筋を一途に進む／力強さで周りを動かす","overuse":"勢いがついたまま止まれない／途中で方向を変えられない／思い込みで動いてしまう","blind":"転がり続ける動作が、止まれない動作になる／持続力と方向修正の効かなさ、パワフルさと押しの強さが同じ構造から生まれる","light":"たとえば、長く続けることが求められる取り組みでも、あなたは力を落とさずに進み続けます。その粘り強さと力強さが、周りを動かしていきます。周りからは「粘り強くて、力があるね」と言われます。あなた自身は、動き続けているのが自然で、途中で止まるほうが不自然だと感じています。","shadow":"勢いがついたまま、止まれなくなることがあります。途中で方向を変えられず、思い込みのまま動いてしまいます。周りからは「一度言い出したら聞かない」と言われます。\n進み続ける力が、方向を変えられなさにもなっていることに、気づきにくいことがあります。"},"わ":{"label":"関係性のインフラを作る接続力","talents":"接続力・緩衝力・拡張力","duality":"","scene":"関係がほつれそうな場面／対立を和らげる／意図せず人をつなぐ","overuse":"分断を恐れて本音を出さない／関係維持のため立場を不明瞭にする／合わせすぎて自分の意見を後に回す","blind":"接続と本音回避が同じ動作になる／緩衝力と立場不明が同じ構造から生まれる","light":"たとえば、関係がほつれかけている場面で、あなたはさりげなく間に入り、人と人をつなぎ直します。意図していなくても、あなたを通じて新しいつながりが生まれます。周りからは「あなたがいると場が壊れない」と言われます。あなた自身は、孤立している人を見過ごせないと感じています。","shadow":"関係が切れることを恐れて、本音を出さないことがあります。関係を保つために立場をはっきりさせず、合わせすぎて自分の意見を後回しにします。周りからは「誰の側にも立たない」と言われます。\n人をつなぐ動きが、本音を避ける動きにもなっていることに、気づきにくいことがあります。"}},"numbers":{"0":{"本質":"無化","中核作用":"存在や作用をなくす","表現例":"白紙に戻す"},"1":{"本質":"主体","中核作用":"起点を確立する","表現例":"自ら始める"},"2":{"本質":"関係","中核作用":"関係を形成・変更する","表現例":"つなぐ・分ける","区別":"独立した存在の間のリンクの形成・解除・接続先の変更"},"3":{"本質":"生成","中核作用":"新たな存在を生み出す","表現例":"新しいものを生み出す"},"4":{"本質":"構造","中核作用":"要素を組織化し、維持する","表現例":"仕組みをつくり、支える","区別":"要素の配置や規則を組織化し、構造を形成・維持する"},"5":{"本質":"変化","中核作用":"既存の状態を変える","表現例":"今あるものを変える"},"6":{"本質":"整合","中核作用":"構成要素間の関係を整える","表現例":"バランスを整える","区別":"既存の関係の質を調整・修復・改善する"},"7":{"本質":"識別","中核作用":"境界を認識し、切り分ける","表現例":"見分ける・切り分ける","区別":"対象や認識の境界を識別し、分析・分解・分類する"},"8":{"本質":"拡張","中核作用":"作用の規模・範囲を広げる","表現例":"規模や範囲を広げる"},"9":{"本質":"統合","中核作用":"全体として統合する（暫定）","表現例":"一つにまとめる"}},"kana":{"dakuon":{"が":"か","ぎ":"き","ぐ":"く","げ":"け","ご":"こ","ざ":"さ","じ":"し","ず":"す","ぜ":"せ","ぞ":"そ","だ":"た","ぢ":"ち","づ":"つ","で":"て","ど":"と","ば":"は","び":"ひ","ぶ":"ふ","べ":"へ","ぼ":"ほ","ぱ":"は","ぴ":"ひ","ぷ":"ふ","ぺ":"へ","ぽ":"ほ","ゔ":"う"},"handakuon":["ぱ","ぴ","ぷ","ぺ","ぽ"],"glide":{"ゃ":"や","ゅ":"ゆ","ょ":"よ","ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お"}},"notes":{"voiced":"響きに重みがあるぶん、活きるときも裏目に出るときも、強めに表れやすいでしょう。","semi":"響きに弾みがあるぶん、軽やかに跳ねるように表れやすいでしょう。"},"lead":"お誕生日からは、あなたが持って生まれた使命を。お名前からは、その使命を形にするための持ち味を。二つの方向から、あなたを紐解いていきます。","rules":{"confidential":"【絶対禁止】\n× 音名（ひらがな一文字の呼称）× 数字解説 × 構造用語（外向・内向・収束・拡散・起点・切断・保持・接続・二面性等）\n× システム説明（言霊・音霊・数秘術・五行・L1・L2等）\n× 「あなたは〜な人です」と人柄を断定する言い方\n× 未来の予言・運勢の良し悪し\n× 書き出しに「お名前から」「お誕生日から」「お名前とお誕生日から」を使う","hypothesis":"【必須】「たとえば〜」を含む具体的な場面\n【和らげの回数】\n・「〜かもしれません」「〜傾向があります」「〜可能性があります」は、出力構造で指定された一文を除いて使わない\n・それ以外の文は「〜します」「〜でしょう」「〜ことがあります」で書く\n・「〜やすいかもしれません」「〜こともあるかもしれません」のような、和らげの重ねがけはしない","style":"【文体】\n・話し言葉として自然な日本語で書く。一文に一つのことだけを書き、長くても60字程度で区切る\n・主語の「あなた」が何をするかを書く。「〜している姿があります」「〜場面が生まれます」のように、出来事がひとりでに起きる書き方をしない\n・入力データの言葉（動きの方向・プロセス・修飾・姓の項目名、「広がり」「持続」「起点」などの抽象語）をそのまま文に使わない。目に見える動作や、周りの人の反応に言い換える\n・「〜という形で」「〜として外に見せる」のような、抽象名詞をつなぐ言い回しを使わない\n・動詞は日常で使う組み合わせにする（× 言葉を差し向ける → ○ 声をかける）。小さな行動に大げさな動詞を当てない（× 短い問いかけをやりきる）\n・同じ形容の言葉（「凛とした」など）を二度使わない。文末が三回続けて同じ形にならないようにする\n・火・炎・燃える・爆発のような、危うい連想のある比喩は使わない（Ⅱ改）","gender":"【性別の扱い】\n・性別は、呼びかけや言葉づかいが不自然にならないためだけに使う。性格・才能・場面の読みには使わない\n・入力データの特徴は渡された順番のまま扱う（何を主役にするかは入力データの指示に従う）。性別を理由に、前に出す特徴を入れ替えたり弱めたりしない\n・場面や小物を、性別からの決まりきった連想で選ばない（家事・装い・恋愛・「母親役」「兄貴分」など）\n・入れ替えテスト：書いた場面が、性別を入れ替えても不自然にならないかを確かめ、不自然なら場面を替える","spiritualBan":"宗教的・スピリチュアルな語（魂・宇宙・天命・導き・運命・波動・エネルギー）"}}</script>
+<script>
+/* KOTONE β比較版（A モード＝レイ型・構造分析／S モード＝ルミナ型・物語、Ⅱ改の構成）
+ * 1回の入力から、同じ辞書材料で2種類の診断文を作り、読み比べてアンケートに答えてもらう。
+ * 辞書：50音 正本 v3.2（言霊辞書パック v0.2。注記の欄は渡さない）／定型文 v0.2／シャドー v3.1／KOTONE 数秘辞書 V1.0
+ * AI：中継サーバー経由で Claude Haiku 5.5（安さ優先）。モードごとに1回呼び、決まりを機械で確かめ、外れたときだけ1回直させる。
+ * このファイルは build-beta.mjs で template.html に差し込み、リポジトリ直下の beta/index.html を作る。
+ */
+'use strict';
+(() => {
+const get = id => document.getElementById(id);
+const DATA = JSON.parse(get('kotone-data').textContent);
+const PARAMS = new URLSearchParams(location.search);
+const DEV = PARAMS.has('dev');              // 開発用：指示文の表示・取り込み・モデル切り替え・使用量
+const AI_OFF = DEV && PARAMS.get('ai') === 'off'; // 開発用：AI を呼ばず、取り込みだけで試す
+
+const profile = get('profile');
+const feedback = get('feedback');
+const tabs = [get('tab-a'), get('tab-s')];
+const panels = [get('panel-a'), get('panel-s')];
+const modes = ['A', 'S'];
+const modeLabels = { A: 'A モード', S: 'S モード' };
+const demo = Object.freeze({ family: 'みずの', given: 'はる', birth: '1990-05-18', gender: '回答しない' });
+const agreement = ['納得できた', '一部納得できた', '納得できなかった'];
+const usefulness = ['役に立った', '少し役に立った', '役に立たなかった'];
+const comparison = ['A モード', 'S モード', 'どちらも良かった', 'どちらも良くなかった'];
+const interests = ['自己診断の深掘り', '相性・人間関係診断', '興味なし'];
+let diagnosis = null;
+
+const now = new Date();
+const latestBirth = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+
+function node(tag, content, className) {
+  const element = document.createElement(tag);
+  if (content) element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+
+/* ───────── 名前の読み（言霊辞書パック v0.2 §1 の決まり／本体アプリの decomposeSounds と同じ扱い） ───────── */
+const toHiragana = s => String(s || '').normalize('NFC').replace(/[\s\u3000]/g, '')
+  .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const HANDAKUON = new Set(DATA.kana.handakuon);
+const MARK_TEXT = {
+  重み: '濁音。清音の意味が、重く強めに表れる',
+  弾み: '半濁音。は行の意味に、弾みが加わる',
+  軽快: '拗音。軽快さが加わる',
+  伸長: '長音。少し強まり、伸びやかさが加わる',
+  内向き: '撥音が続く。働きが内向きになる',
+  瞬発: '促音。瞬発が加わる',
+};
+
+function readName(raw) {
+  const name = toHiragana(raw);
+  const sounds = [];        // { sound, surface, share, marks, pos, small }
+  const nameMarks = [];     // 名全体に添える響き（促音）
+  const unresolved = [];
+  let pos = 0;
+  const last = () => sounds.filter(s => !s.small).at(-1);
+  for (let i = 0; i < name.length; i++) {
+    const ch = name[i];
+    const next = name[i + 1];
+    if (ch === 'っ') { if (!nameMarks.includes('瞬発')) nameMarks.push('瞬発'); continue; }
+    if (ch === 'ー') { const p = last(); if (p) { p.share += 0.5; p.marks.push('伸長'); } else unresolved.push(ch); continue; }
+    if (ch === 'ん') { const p = last(); if (p) p.marks.push('内向き'); else unresolved.push(ch); continue; }
+    const base = ch === 'を' ? 'お' : (DATA.kana.dakuon[ch] || ch);
+    if (!DATA.sounds[base]) { unresolved.push(ch); continue; }
+    const marks = [];
+    let amp = 1;
+    if (HANDAKUON.has(ch)) marks.push('弾み');
+    else if (DATA.kana.dakuon[ch]) { marks.push('重み'); amp = 4 / 3; }
+    if (next && DATA.kana.glide[next]) {
+      marks.push('軽快');
+      sounds.push({ sound: base, surface: ch + next, share: 0.5 * amp, marks, pos });
+      sounds.push({ sound: DATA.kana.glide[next], surface: next, share: 0.5, marks: [], pos, small: true });
+      i++; pos++;
+      continue;
+    }
+    sounds.push({ sound: base, surface: ch, share: amp, marks, pos });
+    pos++;
+  }
+  return { sounds, nameMarks, unresolved };
+}
+
+function numerology(birth) {
+  const sum = s => [...String(s)].reduce((t, d) => t + Number(d), 0);
+  const S = sum(birth.replace(/\D/g, ''));
+  const reduction = [S];
+  while (reduction.at(-1) >= 10) reduction.push(sum(reduction.at(-1)));
+  return { S, reduction, A: reduction.at(-1), B: S % 10 };
+}
+
+function derive(input) {
+  const given = readName(input.given);
+  const family = readName(input.family);
+  const first = given.sounds[0] || null;
+  return {
+    given, family,
+    // marks は定型文の注記（濁音・半濁音）だけに使う。allMarks は材料として AI に渡す響き
+    core: first ? { sound: first.sound, marks: first.marks.filter(m => m === '重み' || m === '弾み'), allMarks: [...first.marks] } : null,
+    numbers: numerology(input.birth),
+  };
+}
+
+/* ───────── 両モード共通の材料（同じ辞書・同じ算出条件で比べるため、材料は一つにする） ───────── */
+function soundLine(entry, index, list, withScene) {
+  const d = DATA.sounds[entry.sound];
+  const earlier = list.slice(0, index).findIndex(e => e.sound === entry.sound);
+  const head = `${index + 1}.${entry.small ? '（小さく添う音）' : ''}`;
+  if (earlier !== -1) return `${head} （${earlier + 1}番目と同じ音）`;
+  const parts = [`一言: ${d.label}`, `才能: ${d.talents}`];
+  if (d.duality) parts.push(`別の面（主にしない）: ${d.duality}`);
+  if (withScene) parts.push(`活きる場面: ${d.scene}`);
+  const marks = entry.marks.length ? `（響き: ${entry.marks.join('・')}）` : '';
+  return `${head} ${parts.join(' ／ ')}${marks}`;
+}
+
+function materialsText(d) {
+  const L = [];
+  L.push('◆ 属性', `性別: ${d.input.gender || '回答しない'}（言葉づかいのためだけに使う）`, '');
+  L.push('◆ お名前から（持ち味の材料）');
+  L.push('名と姓は一体で働く。主役は「名の核」に固定する。ほかの音は、核の動き方に添える色合いとしてだけ使う。');
+  if (d.trace.core) {
+    const c = DATA.sounds[d.trace.core.sound];
+    L.push('【名の核】いちばんの持ち味（名の頭の音）');
+    L.push(`・一言: ${c.label}`, `・才能: ${c.talents}`);
+    if (c.duality) L.push(`・別の面（主の才能とは別。主役にはしない）: ${c.duality}`);
+    for (const m of d.trace.core.allMarks) L.push(`・響き: ${MARK_TEXT[m]}`);
+    L.push(`・活きる場面: ${c.scene}`, `・裏目に出る動き: ${c.overuse}`, `・気づきにくい仕組み: ${c.blind}`);
+  } else {
+    L.push('【名の核】読み取れず（核を決めつけない）');
+  }
+  const rest = d.trace.given.sounds;
+  if (rest.length > 1) {
+    L.push('【名の音】（頭から順に。後ろの音ほど働きは控えめ。1番目が核）');
+    rest.forEach((e, i) => { if (i > 0) L.push(soundLine(e, i, rest, false)); });
+  }
+  const fam = d.trace.family.sounds;
+  if (fam.length) {
+    L.push('【姓の音】（名と一体で働く。姓だけを取り出して書かない）');
+    fam.forEach((e, i) => L.push(soundLine(e, i, fam, false)));
+  }
+  const marks = [...new Set([...d.trace.given.nameMarks, ...d.trace.family.nameMarks])];
+  if (marks.length) L.push(`【名前全体に添える響き】${marks.map(m => MARK_TEXT[m]).join('／')}`);
+  if (d.trace.core) {
+    const c = DATA.sounds[d.trace.core.sound];
+    L.push('', '◆ 画面に定型文として出る「持ち味が活きるとき・裏目に出るとき」（アプリが表示する。同じ内容を本文でくり返さない）');
+    L.push(`活きるとき: ${c.light}`, `裏目に出るとき: ${c.shadow.replace(/\n/g, ' ')}`);
+  }
+  const n = d.trace.numbers;
+  const num = k => DATA.numbers[k];
+  const line = k => `${num(k).本質}（${num(k).中核作用}。言い方の例：${num(k).表現例}）`;
+  L.push('', '◆ お誕生日から（使命の材料）');
+  L.push(`使命の主作用: ${line(n.A)}`);
+  L.push(`使命の補足作用: ${n.A === n.B ? `主作用と同じ作用（${num(n.B).本質}）` : line(n.B)}`);
+  for (const k of [...new Set([n.A, n.B])]) if (num(k).区別) L.push(`（${num(k).本質}の区別：${num(k).区別}）`);
+  L.push('言い方の例は例示で、固定の文ではない。');
+  return L.join('\n');
+}
+
+/* ───────── 指示文 ───────── */
+const R = DATA.rules;
+// A モード：レイの β 外装（2026-12-16）の指示をそのまま保ち、KOTONE 全体の安全の決まりだけを足す
+const COMMON_SAFETY = `【KOTONE 全体の決まり】
+・音の名前（ひらがな一文字の呼び名）、数字、言霊・数秘術などの仕組みの名前、「主作用」「補足作用」「辞書」などの内部の言葉を本文に出さない
+・未来の予言、運勢の良し悪しを書かない
+・${R.spiritualBan}を使わない
+・火・炎・燃える・爆発のような、危うい連想のある比喩を使わない
+・性別は呼びかけや言葉づかいのためだけに使う。性格・才能・場面の読みには使わない`;
+
+function promptA(d) {
+  return [
+    'KOTONE β版の日本語診断文（A モード：構造分析型）を書いてください。',
+    '参照できるのは末尾の辞書材料だけです。職業、年齢、過去、性格や体験を事実として断定せず、場面は「たとえば」の仮の描写としてください。核は指定されたものを使い、核が空なら決めつけません。姓の外見や社会的役割、才能の順位、音や数字の相互作用・合成、持ち味と使命の関係の型を新しく決めないでください。旧辞書の使命文、マスターナンバーの特別な意味、終結の解釈も加えません。使命の主作用と補足作用を尊重し、読者が持ち味の活かし方を考えられる文にします。辞書にない才能を足さないでください。',
+    'titleは短い見出し。essenceは本質を2〜3段落。talentsは根拠のある才能と働きを組の配列 [["才能","発揮される力"]] で、材料から説明できる範囲で書きます。missionは中心の一文と具体的な説明。dailyは日常の具体例を3段落。reflectionは現状を振り返る2〜3問。guidanceは小さな行動と短い結び。光と影はアプリが定型文を差し込むので出力不要。A全体は定型文を含めて1200〜1800字を目安にします。',
+    COMMON_SAFETY,
+    '返すのはJSONオブジェクトだけ。通常の文字列に段落の改行を入れ、本文にMarkdownの記号や見出しを追加しないでください。',
+    '{"title":"","essence":"","talents":[["",""]],"mission":"","daily":"","reflection":"","guidance":""}',
+    '辞書材料',
+    materialsText(d),
+  ].join('\n\n');
+}
+
+// S モード：MY PURPOSE Ⅱ改 ver0.1 の構成（6セクション）を、数秘辞書 V1.0 の材料で書く。Ⅱ改の決まり（prompts.js）をそのまま使う
+function promptS(d) {
+  return `あなたはKOTONEという自己理解診断アプリの診断文ライターです。
+下の【材料】だけを使って、この人の診断文を書いてください。読んだ人が「これ、わたしのことだ」と感じ、心が動く文章にします。
+
+【書くもの（この順番で書く）】
+■ mission「持って生まれた使命」：材料の「お誕生日から」だけを使う。お名前・名前の響きには触れない
+① 「あなたが持って生まれた使命は、〜ことです。」の一文。使命の主作用を、文の中心の動き（「〜こと」の直前の動き）にする。補足作用は、進め方（「〜ながら」）、向かう先（「〜ように」）、続き（「〜し、それを〜」）のどれか一つの形で添える。作用の意味を足したり、別の意味に言い換えたりしない。言い回しは日常の言葉に整えてよい。この一文は言い切る（「使命の一つは」とぼかさない）
+② その使命が、ふだんの暮らしや仕事でどう表れるか（1〜2文。「たとえば〜」で、目撃できる行動を1つ含める）
+■ living「使命を生きているとき」：mission の続きとして読める書き方。お名前・名前の響きには触れない。使命の言い換えや要約から書き始めない
+① 「この使命を生きているとき、あなたの心は自然と満たされていきます。」（言い回しは自然に整えてよい）
+② 「たとえば、〜」で始まる具体的な場面（2文）。本人の内側の手応え（充実感・静かな満足・落ち着き）を中心に書く。周りの人のひと言は入れても1つまで
+③ その満たされた感覚が、使命を生きている目印になる、という趣旨の1文（和らげはこの一文だけ使ってよい）
+禁止：影・欠点・使命から遠ざかる合図
+■ trait「名前に宿る持ち味」：材料の「お名前から」だけを使う。お誕生日・使命には触れない。「何ができるか（能力）」ではなく「どう動くか」を書く。主役は名の核に固定し、持ち味を並べない
+① 「あなたのいちばんの持ち味は、〜です。」（どう動くかを一言で。定型句は使わない）
+② 具体的な状況→行動→結果の流れ（2〜3文。「たとえば、〜」を含める）。名のほかの音や姓の音は、核の動き方に添える色合いとしてだけ使う。画面に出る定型文（活きるとき・裏目に出るとき）と同じ場面をくり返さない
+■ catch「あなたはこんな人」：書き終えた trait と mission だけから作る、心が動く一行
+・前半は持ち味の自然な行動、後半は使命の向かう先。「〜ながら、」「〜て、」でつなぐ（「〜で、〜を形にしていく人」のような、使命へ向かうつなぎも可）。「だから」「〜することで〜を果たす」のような説明調のつなぎは使わない
+・能力・性格・抽象語ではなく、目撃できる行動で書く。trait と mission にない物・色・場面を足さない。言い回しをそのまま写さず、短い言葉に言い換える
+・25〜35字。「〜人」で終える。「のに」は使わない
+■ guide「迷ったときの道しるべ」：書き終えた mission と trait から作る。呼びかけ（「〇〇さんへ。」）はアプリが付けるので書かない
+・choice：「〜か、〜かで迷ったら、〜の方を選んでください。」の1文。二つの選択肢は、どちらも筋の通った選び方にする（良い／悪いの対比にしない）。選ぶ側は持ち味の自然な動きに沿わせる
+・caution：但し書きの1文。材料の「裏目に出る動き」「気づきにくい仕組み」から一つだけ添える
+・motto：合言葉。5〜15字。持ち味と使命の両方を含む、その人のための短い言葉。「」は付けない
+禁止：既存の格言・名言・ことわざの引用／実在の人物／称賛／材料の要約のくり返し
+
+【全体の決まり】
+${R.confidential}
+${R.style}
+${R.gender}
+【living と trait にだけかける決まり】
+${R.hypothesis}
+【禁止（全体）】${R.spiritualBan}／未来の予言（「必ず」「きっと〜」）／材料にない物・色・場面を足す
+
+【出力】JSONオブジェクトだけを返す。前置き・説明・Markdown は書かない。
+{"mission":"","living":"","trait":"","catch":"","guide":{"choice":"","caution":"","motto":""}}
+・mission・living・trait は、①②③の区切りごとに改行（\\n）を入れる。①②③の番号は書かない
+
+【材料】
+${materialsText(d)}`;
+}
+
+/* ───────── 中継サーバー経由の呼び出し（本体アプリ aiGenerator.js と同じ形） ───────── */
+const MODELS = {
+  haiku:  { id: 'claude-haiku-5-5',  label: 'Haiku 5.5',  extra: { thinking: { type: 'adaptive' },      output_config: { effort: 'low' } }, headroom: 1500, legacy: 'claude-haiku-4-5-20251001', legacyLabel: 'Haiku 4.5' },
+  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5', extra: { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } }, headroom: 300,  legacy: 'claude-sonnet-4-5',         legacyLabel: 'Sonnet 4.5' },
+};
+const TOKEN_FACTOR = 1.3;            // 5.5 世代は同じ文章を約3割多いトークンで数える
+const REQUEST_TIMEOUT_MS = 120000;
+const RETRY_WAITS_MS = [1500, 4000];
+const MAX_TOKENS = { A: 3000, S: 2400 };
+let modelKey = DEV && PARAMS.get('model') === 'sonnet' ? 'sonnet' : 'haiku';
+let useLegacy = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function buildBody(prompt, maxTokens) {
+  const m = MODELS[modelKey];
+  const messages = [{ role: 'user', content: prompt }];
+  if (useLegacy) return { model: m.legacy, max_tokens: maxTokens, temperature: 0.7, messages };
+  return { model: m.id, max_tokens: Math.ceil(maxTokens * TOKEN_FACTOR) + m.headroom, ...m.extra, messages };
+}
+
+async function callOnce(body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const resp = await fetch(DATA.proxyUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: ctrl.signal,
+    });
+    if (!resp.ok) {
+      const e = await resp.json().catch(() => ({}));
+      const err = Error(e.error?.message || `HTTP ${resp.status}`);
+      err.status = resp.status;
+      err.retryable = resp.status === 429 || resp.status >= 500;
+      throw err;
+    }
+    const data = await resp.json();
+    const text = (data.content || []).map(c => c.text || '').join('');
+    return { text, usage: data.usage || null, model: data.model || body.model, stop: data.stop_reason || null };
+  } catch (e) {
+    if (e.name === 'AbortError') { const t = Error('時間切れ'); t.retryable = true; throw t; }
+    if (e instanceof TypeError) e.retryable = true;
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callAI(prompt, maxTokens) {
+  for (let attempt = 0; ; attempt++) {
+    const sentLegacy = useLegacy;
+    try {
+      return await callOnce(buildBody(prompt, maxTokens));
+    } catch (e) {
+      if (!sentLegacy && (e.status === 400 || e.status === 404)) {
+        console.warn('[KOTONE β] 5.5 世代のモデルが使えなかったため 4.5 世代に戻します:', e.message);
+        useLegacy = true;
+        continue;
+      }
+      if (!e.retryable || attempt >= RETRY_WAITS_MS.length) throw e;
+      await sleep(RETRY_WAITS_MS[attempt]);
+    }
+  }
+}
+
+/* ───────── 回答の読み取りと、決まりの機械チェック ───────── */
+function parseJSON(text) {
+  const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+  const s = t.indexOf('{');
+  const e = t.lastIndexOf('}');
+  if (s < 0 || e <= s) throw Error('JSON が見つかりません');
+  return JSON.parse(t.slice(s, e + 1));
+}
+const clean = v => String(v ?? '')
+  .replace(/^[ \t\u3000]*[①②③④⑤][ \t\u3000]*/gm, '')
+  .replace(/\*\*/g, '').replace(/^#+\s*/gm, '')
+  .replace(/\n{2,}/g, '\n').trim();
+
+function normalize(mode, obj) {
+  if (!obj || typeof obj !== 'object') throw Error('JSON の形が違います');
+  if (mode === 'A') {
+    const out = {};
+    for (const k of ['title', 'essence', 'mission', 'daily', 'reflection', 'guidance']) out[k] = clean(obj[k]);
+    out.talents = Array.isArray(obj.talents)
+      ? obj.talents.filter(r => Array.isArray(r) && r.length >= 2).map(r => [clean(r[0]), clean(r[1])]).filter(r => r[0] && r[1])
+      : [];
+    return out;
+  }
+  const g = obj.guide && typeof obj.guide === 'object' ? obj.guide : {};
+  const choice = clean(g.choice).replace(/^.{1,12}さんへ。\s*/, '');
+  return {
+    mission: clean(obj.mission), living: clean(obj.living), trait: clean(obj.trait),
+    catch: clean(obj.catch).replace(/^「(.*)」$/, '$1'),
+    guide: { choice, caution: clean(g.caution), motto: clean(g.motto).replace(/^「(.*)」$/, '$1') },
+  };
+}
+
+const COMMON_CHECKS = [
+  [/魂|宇宙|天命|導き|運命|波動|エネルギー/g, '宗教的・スピリチュアルな語'],
+  [/火|炎|燃え|燃や|爆発/g, '火・炎の連想がある言葉'],
+  [/「[ぁ-ゖァ-ヶ]」/g, '音の名前（一文字の呼び名）'],
+  [/言霊|音霊|数秘|五十音|50音|主作用|補足作用|辞書|使命数|誕生数/g, '仕組みや内部の言葉'],
+];
+const allText = (mode, r) => mode === 'A'
+  ? [r.title, r.essence, ...r.talents.flat(), r.mission, r.daily, r.reflection, r.guidance].join('\n')
+  : [r.catch, r.mission, r.living, r.trait, r.guide.choice, r.guide.caution, r.guide.motto].join('\n');
+
+function problemsOf(mode, r) {
+  const p = [];
+  const text = allText(mode, r);
+  for (const [re, why] of COMMON_CHECKS) {
+    const hits = [...new Set(text.match(re) || [])];
+    if (hits.length) p.push(`${why}を使っている（${hits.join('、')}）`);
+  }
+  if (mode === 'A') {
+    for (const k of ['title', 'essence', 'mission', 'daily', 'reflection', 'guidance']) if (!r[k]) p.push(`${k} が空`);
+    if (r.talents.length < 2) p.push('talents が2行に満たない（[["才能","発揮される力"]] の配列で書く）');
+    if (text.length < 600) p.push('全体が短すぎる（途中で切れている可能性）');
+    return p;
+  }
+  for (const k of ['mission', 'living', 'trait', 'catch']) if (!r[k]) p.push(`${k} が空`);
+  if (!r.guide.choice || !r.guide.caution || !r.guide.motto) p.push('guide の choice・caution・motto のどれかが空');
+  if (r.mission && !/あなたが持って生まれた使命は、/.test(r.mission)) p.push('mission が「あなたが持って生まれた使命は、〜ことです。」で始まっていない');
+  if (r.mission && !/ことです。/.test(r.mission.split('\n')[0])) p.push('mission の最初の一文が「〜ことです。」で終わっていない');
+  if (/お名前|名前|響き/.test(r.mission + r.living)) p.push('mission・living でお名前に触れている');
+  if (r.living && !/使命を生きているとき/.test(r.living.split('\n')[0])) p.push('living が「この使命を生きているとき、〜」で始まっていない');
+  if (r.trait && !/あなたのいちばんの持ち味は、/.test(r.trait)) p.push('trait が「あなたのいちばんの持ち味は、〜です。」で始まっていない');
+  if (/誕生日|使命/.test(r.trait)) p.push('trait でお誕生日・使命に触れている');
+  const c = r.catch.replace(/[。」\s]+$/, '');
+  if (c && !/人$/.test(c)) p.push('catch が「〜人」で終わっていない');
+  if (c && (c.length < 20 || c.length > 40)) p.push(`catch が ${c.length} 字（25〜35字にする）`);
+  if (/のに/.test(c)) p.push('catch に「のに」を使っている');
+  if (r.guide.choice && !/迷ったら/.test(r.guide.choice)) p.push('guide.choice が「〜か、〜かで迷ったら、〜の方を選んでください。」の形でない');
+  const m = r.guide.motto;
+  if (m && (m.length < 4 || m.length > 16)) p.push(`guide.motto が ${m.length} 字（5〜15字にする）`);
+  const hedges = (text.match(/かもしれません|傾向があります|可能性があります/g) || []).length;
+  if (hedges > 2) p.push(`「かもしれません」などの和らげが ${hedges} 回（living の最後の一文だけにする）`);
+  if (/やすいかもしれません|こともあるかもしれません/.test(text)) p.push('和らげの重ねがけがある（〜やすいかもしれません 等）');
+  if (/(^|\n)(お名前から|お誕生日から)/.test(text)) p.push('書き出しに「お名前から」「お誕生日から」を使っている');
+  return p;
+}
+
+// 1回目の結果が決まりから外れたときだけ、指摘と前回の出力を付けて1回だけ直させる（安さ優先。Sonnet の点検は使わない）
+async function generate(mode, d, onStatus) {
+  const prompt = mode === 'A' ? promptA(d) : promptS(d);
+  const log = { attempts: [], model: null, usage: { input_tokens: 0, output_tokens: 0 }, problems: [], ms: 0 };
+  const t0 = performance.now();
+  let report = null;
+  let raw = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ask = attempt === 0 ? prompt
+      : `${prompt}\n\n【前回の出力】\n${raw}\n\n【前回の出力の問題点】\n${log.problems.map(x => '・' + x).join('\n')}\n問題点だけを直し、ほかは変えずに、JSON 全体をもう一度出力してください。`;
+    if (attempt) onStatus('決まりに合わせて直しています');
+    const res = await callAI(ask, MAX_TOKENS[mode]);
+    log.model = res.model;
+    if (res.usage) {
+      log.usage.input_tokens += res.usage.input_tokens || 0;
+      log.usage.output_tokens += res.usage.output_tokens || 0;
+    }
+    raw = res.text;
+    let problems;
+    let candidate = null;
+    try {
+      candidate = normalize(mode, parseJSON(res.text));
+      problems = problemsOf(mode, candidate);
+    } catch (e) {
+      problems = [`JSON として読み取れない（${e.message}）。JSON オブジェクトだけを、最後の } まで出力する`];
+    }
+    if (res.stop === 'max_tokens') problems.unshift('出力が途中で切れた。文字数の目安を守って短めに書く');
+    log.attempts.push({ stop: res.stop, problems });
+    log.problems = problems;
+    if (candidate) report = candidate;
+    if (!problems.length) break;
+  }
+  log.ms = Math.round(performance.now() - t0);
+  if (!report) throw Error('診断文を読み取れませんでした');
+  return { report, log, prompt };
+}
+
+/* ───────── 表示 ───────── */
+function paragraphs(container, text) {
+  for (const line of String(text).split('\n')) if (line.trim()) container.append(node('p', line.trim()));
+}
+function chapter(container, title) {
+  const s = node('section', null, 'chapter');
+  s.append(node('h4', title));
+  container.append(s);
+  return s;
+}
+function traitTextChapter(container, d, title, subA, subB) {
+  if (!d.trace.core) return;
+  const c = DATA.sounds[d.trace.core.sound];
+  const ch = chapter(container, title);
+  ch.append(node('p', subA, 'sub'));
+  paragraphs(ch, c.light);
+  ch.append(node('p', subB, 'sub'));
+  paragraphs(ch, c.shadow);
+  const mark = d.trace.core.marks[0];
+  if (mark === '重み') ch.append(node('p', DATA.notes.voiced));
+  if (mark === '弾み') ch.append(node('p', DATA.notes.semi));
+}
+function modelNote(container, log) {
+  if (log?.model) container.append(node('p', `生成：${modelName(log.model)}${log.attempts.length > 1 ? '（直し1回）' : ''}`, 'model-note'));
+}
+function modelName(id) {
+  for (const m of Object.values(MODELS)) { if (id.startsWith(m.id)) return m.label; if (id.startsWith(m.legacy)) return m.legacyLabel; }
+  return id;
+}
+
+function renderA(container, d, r, log) {
+  container.replaceChildren();
+  container.append(node('h3', r.title));
+  paragraphs(chapter(container, 'あなたの本質'), r.essence);
+  const table = node('table');
+  const hr = table.createTHead().insertRow();
+  for (const t of ['才能', '発揮される力']) { const th = node('th', t); th.scope = 'col'; hr.append(th); }
+  const body = table.createTBody();
+  for (const [a, b] of r.talents) { const row = body.insertRow(); row.append(node('td', a), node('td', b)); }
+  chapter(container, 'あなたが持っている才能').append(table);
+  paragraphs(chapter(container, 'あなたの使命'), r.mission);
+  paragraphs(chapter(container, '日常に現れるあなたの特性'), r.daily);
+  traitTextChapter(container, d, 'あなたの光と影', '持ち味が活きるとき', '裏目に出るとき');
+  paragraphs(chapter(container, '今のあなたと本来の可能性'), r.reflection);
+  paragraphs(chapter(container, 'あなたへの道しるべ'), r.guidance);
+  modelNote(container, log);
+}
+
+function renderS(container, d, r, log) {
+  container.replaceChildren();
+  container.append(node('p', DATA.lead, 'lead'));
+  const catchSec = chapter(container, 'あなたはこんな人');
+  catchSec.classList.add('catch');
+  catchSec.append(node('p', r.catch, 'catch-line'));
+  paragraphs(chapter(container, '持って生まれた使命'), r.mission);
+  paragraphs(chapter(container, '使命を生きているとき'), r.living);
+  paragraphs(chapter(container, '名前に宿る持ち味'), r.trait);
+  traitTextChapter(container, d, '持ち味が活きるとき・裏目に出るとき', '■ 持ち味が活きるとき', '■ 裏目に出るとき');
+  const g = chapter(container, '迷ったときの道しるべ');
+  g.append(node('p', `${d.input.given}さんへ。`));
+  g.append(node('p', r.guide.choice), node('p', r.guide.caution), node('p', `「${r.guide.motto}」`, 'motto'));
+  modelNote(container, log);
+}
+const renderers = { A: renderA, S: renderS };
+
+function setPanelState(mode, state, message) {
+  const panel = panels[modes.indexOf(mode)];
+  if (state === 'done') return;
+  panel.replaceChildren();
+  const box = node('div', null, state === 'error' ? 'panel-state error-state' : 'panel-state');
+  if (state === 'loading') box.append(node('span', null, 'spinner'));
+  box.append(node('p', message));
+  if (state === 'error') {
+    const again = node('button', 'もう一度作る', 'secondary');
+    again.type = 'button';
+    again.addEventListener('click', () => runMode(diagnosis, mode));
+    box.append(again);
+  }
+  panel.append(box);
+}
+
+function updateStatus(d) {
+  const st = modes.map(m => d.status[m]);
+  const status = get('result-status');
+  if (st.every(s => s === 'done')) {
+    status.textContent = 'A モードと S モードを読み比べて、アンケートにお答えください。';
+    get('open-survey').hidden = false;
+  } else if (st.includes('loading')) {
+    status.textContent = '診断文を作成しています。30秒ほどかかります。A モードから順に表示します。';
+    get('open-survey').hidden = true;
+  } else {
+    status.textContent = '作成できなかった診断文があります。「もう一度作る」を押してください。';
+    get('open-survey').hidden = true;
+  }
+  if (DEV) renderDevLog(d);
+}
+
+async function runMode(d, mode) {
+  if (AI_OFF) { d.status[mode] = 'waiting'; setPanelState(mode, 'loading', '開発用：AI を呼ばない設定です。下の取り込み欄に回答を貼ってください。'); updateStatus(d); return; }
+  d.status[mode] = 'loading';
+  setPanelState(mode, 'loading', `${modeLabels[mode]}の診断文を作成しています…`);
+  updateStatus(d);
+  try {
+    const out = await generate(mode, d, msg => { if (d === diagnosis) setPanelState(mode, 'loading', `${modeLabels[mode]}：${msg}…`); });
+    if (d !== diagnosis) return;
+    d.reports[mode] = out.report;
+    d.logs[mode] = out.log;
+    d.status[mode] = 'done';
+    renderers[mode](panels[modes.indexOf(mode)], d, out.report, out.log);
+  } catch (e) {
+    if (d !== diagnosis) return;
+    console.warn('[KOTONE β]', mode, e);
+    d.status[mode] = 'error';
+    d.logs[mode] = { error: String(e.message || e) };
+    setPanelState(mode, 'error', `${modeLabels[mode]}の診断文を作成できませんでした（${e.message || e}）。`);
+  }
+  updateStatus(d);
+}
+
+/* ───────── 開発用パネル（?dev=1） ───────── */
+function renderDevLog(d) {
+  const box = get('dev-log');
+  if (!box) return;
+  const rows = modes.map(m => {
+    const l = d.logs[m];
+    if (!l) return `${modeLabels[m]}：${d.status[m] || '-'}`;
+    if (l.error) return `${modeLabels[m]}：エラー ${l.error}`;
+    const u = l.usage;
+    return `${modeLabels[m]}：${l.model}／試行 ${l.attempts.length}／入力 ${u.input_tokens}・出力 ${u.output_tokens} トークン／${(l.ms / 1000).toFixed(1)} 秒` +
+      (l.problems.length ? `\n  残った指摘：${l.problems.join('／')}` : '') +
+      (l.attempts.length > 1 ? `\n  1回目の指摘：${l.attempts[0].problems.join('／')}` : '');
+  });
+  box.textContent = rows.join('\n');
+}
+function setupDev(d) {
+  if (!DEV) return;
+  get('dev-panel').hidden = false;
+  get('dev-prompt-a').value = promptA(d);
+  get('dev-prompt-s').value = promptS(d);
+  get('dev-model').value = modelKey;
+  renderDevLog(d);
+}
+if (DEV) {
+  get('dev-model').addEventListener('change', e => { modelKey = e.target.value; useLegacy = false; });
+  for (const mode of modes) {
+    get('dev-import-' + mode.toLowerCase()).addEventListener('click', () => {
+      const msg = get('dev-message');
+      try {
+        const r = normalize(mode, parseJSON(get('dev-received-' + mode.toLowerCase()).value));
+        const problems = problemsOf(mode, r);
+        diagnosis.reports[mode] = r;
+        diagnosis.logs[mode] = { model: 'imported', attempts: [{ problems }], usage: { input_tokens: 0, output_tokens: 0 }, problems, ms: 0 };
+        diagnosis.status[mode] = 'done';
+        renderers[mode](panels[modes.indexOf(mode)], diagnosis, r, null);
+        msg.textContent = `${modeLabels[mode]}を取り込みました。${problems.length ? '指摘：' + problems.join('／') : '指摘なし'}`;
+        updateStatus(diagnosis);
+      } catch (e) { msg.textContent = '取り込めませんでした：' + e.message; }
+    });
+  }
+}
+
+/* ───────── 画面の切り替え・入力 ───────── */
+function show(view, focus) {
+  for (const el of document.querySelectorAll('.view')) el.hidden = el.id !== view + '-view';
+  const current = { entry: 0, result: 1, survey: 2, complete: 2 }[view];
+  document.querySelectorAll('.progress li').forEach((item, i) => {
+    if (i === current) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+    item.classList.toggle('done', i < current);
+  });
+  get(focus).focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+function selectMode(index, focus = false) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', String(index === i));
+    tab.tabIndex = index === i ? 0 : -1;
+    panels[i].hidden = index !== i;
+  });
+  if (focus) tabs[index].focus();
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectMode(index));
+  tab.addEventListener('keydown', event => {
+    const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectMode(next, true);
+  });
+});
+
+function readInput() {
+  const input = Object.fromEntries([...new FormData(profile)].map(([k, v]) => [k, String(v).trim()]));
+  const year = get('birth-year').value.trim();
+  const month = get('birth-month').value.trim().padStart(2, '0');
+  const day = get('birth-day').value.trim().padStart(2, '0');
+  const birth = `${year}-${month}-${day}`;
+  const parsed = new Date(birth + 'T00:00:00Z');
+  if (!/^\d{4}$/.test(year) || year < '1900' || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== birth || birth > latestBirth) {
+    throw Error('生年月日を確認してください。');
+  }
+  return { ...input, family: toHiragana(input.family), given: toHiragana(input.given), gender: input.gender || '回答しない', birth };
+}
+
+function choices(group, values, label, type = 'radio') {
+  const fieldset = node('fieldset', null, 'options');
+  fieldset.append(node('legend', label));
+  values.forEach((value, index) => {
+    const option = node('label', null, 'option');
+    const input = node('input');
+    Object.assign(input, { type, name: group, value, required: type === 'radio' && index === 0 });
+    option.append(input, node('span', value));
+    fieldset.append(option);
+  });
+  return fieldset;
+}
+[
+  ['mission', '持って生まれた使命に納得できましたか？', agreement],
+  ['strengths', '持ち味に納得できましたか？', agreement],
+  ['selfUnderstanding', '自己理解に役立ちましたか？', usefulness],
+].forEach(([group, title, values], index) => {
+  const question = node('section', null, 'question');
+  const heading = node('h3', `Q${index + 1}. ${title}`, 'question-title');
+  heading.id = 'question-' + group;
+  question.setAttribute('aria-labelledby', heading.id);
+  const ratings = node('div', null, 'ratings');
+  for (const mode of modes) ratings.append(choices(`${group}-${mode}`, values, modeLabels[mode]));
+  question.append(heading, ratings);
+  get('questions').append(question);
+});
+[
+  choices('comparison', comparison, 'Q4. 総合的に、どちらの診断が良かったですか？'),
+  choices('interests', interests, 'Q5. 興味のある有料診断はありますか？（複数選択可）', 'checkbox'),
+].forEach(q => { q.classList.add('question'); get('questions').append(q); });
+
+const interestInputs = [...feedback.querySelectorAll('[name="interests"]')];
+const noInterest = interestInputs.at(-1);
+function validateInterests(event) {
+  if (event?.target.checked) {
+    if (event.target === noInterest) for (const i of interestInputs.slice(0, -1)) i.checked = false;
+    else noInterest.checked = false;
+  }
+  interestInputs[0].setCustomValidity(interestInputs.some(i => i.checked) ? '' : '関心のある項目を選択してください。');
+}
+for (const i of interestInputs) i.addEventListener('change', validateInterests);
+validateInterests();
+
+function clearEntryMessage() {
+  get('entry-message').hidden = true;
+  for (const id of ['family', 'given']) get(id).setCustomValidity('');
+}
+get('sample-entry').addEventListener('click', () => {
+  for (const key of ['family', 'given', 'gender']) get(key).value = demo[key];
+  demo.birth.split('-').forEach((v, i) => { get('birth-' + ['year', 'month', 'day'][i]).value = v; });
+  clearEntryMessage();
+  get('run').focus();
+});
+profile.addEventListener('input', clearEntryMessage);
+
+profile.addEventListener('submit', event => {
+  event.preventDefault();
+  let input;
+  try { input = readInput(); } catch (e) {
+    get('entry-message').textContent = e.message;
+    get('entry-message').hidden = false;
+    get('birth-year').focus();
+    return;
+  }
+  for (const name of ['family', 'given']) {
+    if (!/^[ぁ-ゖー]+$/u.test(input[name])) {
+      get(name).setCustomValidity('ひらがなで入力してください。');
+      get(name).reportValidity();
+      return;
+    }
+  }
+  const trace = derive(input);
+  if (!trace.core) {
+    get('given').setCustomValidity('名の最初の音を読み取れませんでした。ひらがなで入力してください。');
+    get('given').reportValidity();
+    return;
+  }
+  const same = diagnosis && Object.keys(input).every(k => input[k] === diagnosis.input[k]);
+  if (!same) {
+    diagnosis = { input, trace, reports: {}, logs: {}, status: {}, startedAt: new Date().toISOString() };
+    feedback.reset();
+    validateInterests();
+    get('open-survey').hidden = true;
+    selectMode(0);
+    setupDev(diagnosis);
+    const d = diagnosis;
+    // A モードを先に表示する。呼び出しは同時に始める（待ち時間を短くするため）
+    for (const mode of modes) runMode(d, mode);
+  }
+  const unresolved = [...new Set([...trace.family.unresolved, ...trace.given.unresolved])];
+  const note = get('unresolved-sounds');
+  note.hidden = !unresolved.length;
+  note.textContent = unresolved.length ? `いまの辞書で読みを確定できない文字（${unresolved.join('・')}）があります。読める音だけで診断しています。` : '';
+  show('result', 'result-title');
+});
+
+get('edit-profile').onclick = () => show('entry', 'entry-title');
+get('open-survey').onclick = () => show('survey', 'survey-title');
+get('review-result').onclick = () => show('result', 'result-title');
+get('review-feedback').onclick = () => show('survey', 'survey-title');
+
+feedback.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!diagnosis || !modes.every(m => diagnosis.status[m] === 'done')) return;
+  const values = new FormData(feedback);
+  const forBoth = key => Object.fromEntries(modes.map(m => [m, values.get(`${key}-${m}`)]));
+  const t = diagnosis.trace;
+  const record = {
+    schema: 'kotone-beta-compare-1',
+    app: { name: 'KOTONE β比較版', version: DATA.appVersion, builtAt: DATA.builtAt, dev: DEV },
+    dictionaryVersions: DATA.versions,
+    sample: Object.keys(demo).every(k => diagnosis.input[k] === demo[k]),
+    input: diagnosis.input,
+    derivation: {
+      core: t.core,
+      given: t.given.sounds.map(s => ({ sound: s.sound, surface: s.surface, marks: s.marks, small: !!s.small })),
+      family: t.family.sounds.map(s => ({ sound: s.sound, surface: s.surface, marks: s.marks, small: !!s.small })),
+      nameMarks: [...t.given.nameMarks, ...t.family.nameMarks],
+      unresolved: [...t.given.unresolved, ...t.family.unresolved],
+      numbers: t.numbers,
+    },
+    generation: diagnosis.logs,
+    reports: diagnosis.reports,
+    survey: {
+      mission: forBoth('mission'),
+      strengths: forBoth('strengths'),
+      selfUnderstanding: forBoth('selfUnderstanding'),
+      comparison: values.get('comparison'),
+      interests: values.getAll('interests'),
+      request: values.get('request'),
+      comments: values.get('comments'),
+    },
+    savedAt: new Date().toISOString(),
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: 'application/json;charset=utf-8' }));
+  const link = node('a');
+  link.href = url;
+  link.download = `KOTONE_beta_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  show('complete', 'complete-title');
+});
+
+get('restart').onclick = () => {
+  profile.reset();
+  feedback.reset();
+  diagnosis = null;
+  for (const p of panels) p.replaceChildren();
+  clearEntryMessage();
+  validateInterests();
+  selectMode(0);
+  get('open-survey').hidden = true;
+  show('entry', 'intro');
+};
+
+// テスト用に、材料と指示文の組み立てだけを外から呼べるようにする（画面の動きには使わない）
+window.KOTONE_BETA = { derive, materialsText, promptA, promptS, problemsOf, normalize, parseJSON };
+})();
+
+</script>
+</body>
+</html>
