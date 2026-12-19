@@ -18,7 +18,6 @@ const tabs = [get('tab-a'), get('tab-s')];
 const panels = [get('panel-a'), get('panel-s')];
 const modes = ['A', 'S'];
 const modeLabels = { A: 'A モード（解析風）', S: 'S モード（物語風）' };
-const demo = Object.freeze({ family: 'みずの', given: 'はる', birth: '1990-05-18', gender: '回答しない' });
 const agreement = ['納得できた', '一部納得できた', '納得できなかった'];
 const usefulness = ['役に立った', '少し役に立った', '役に立たなかった'];
 const comparison = ['A モード（解析風）', 'S モード（物語風）', 'どちらも良かった', 'どちらも良くなかった'];
@@ -650,12 +649,6 @@ function clearEntryMessage() {
   get('entry-message').hidden = true;
   for (const id of ['family', 'given']) get(id).setCustomValidity('');
 }
-get('sample-entry').addEventListener('click', () => {
-  for (const key of ['family', 'given', 'gender']) get(key).value = demo[key];
-  demo.birth.split('-').forEach((v, i) => { get('birth-' + ['year', 'month', 'day'][i]).value = v; });
-  clearEntryMessage();
-  get('run').focus();
-});
 profile.addEventListener('input', clearEntryMessage);
 
 profile.addEventListener('submit', event => {
@@ -714,7 +707,6 @@ feedback.addEventListener('submit', event => {
     schema: 'kotone-beta-compare-1',
     app: { name: 'KOTONE β比較版', version: DATA.appVersion, builtAt: DATA.builtAt, dev: DEV },
     dictionaryVersions: DATA.versions,
-    sample: Object.keys(demo).every(k => diagnosis.input[k] === demo[k]),
     input: diagnosis.input,
     derivation: {
       core: t.core,
