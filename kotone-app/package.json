@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:beta": "node beta/build-beta.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
