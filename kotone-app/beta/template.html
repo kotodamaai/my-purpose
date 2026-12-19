@@ -110,6 +110,7 @@ textarea.control{min-height:6rem;resize:vertical}
 .spinner{width:2rem;height:2rem;border-radius:50%;border:3px solid #e2dbeb;border-top-color:var(--violet);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.mode-switcher .tab-sub{display:block;font-size:.75rem;font-weight:500;color:var(--muted);margin-top:.1rem}
 .footer-note{color:var(--muted);font-size:.8rem;margin-top:1.4rem;line-height:1.8}
 .dev{margin-top:1rem;border:1px dashed #b9a6cf;border-radius:1rem;padding:1rem;background:#fbf9fd;font-size:.85rem}
 .dev textarea{min-height:6rem;font-size:.75rem;line-height:1.5}
@@ -167,8 +168,8 @@ textarea.control{min-height:6rem;resize:vertical}
         <p id="unresolved-sounds" class="quiet" hidden></p>
       </header>
       <div class="mode-switcher" role="tablist" aria-label="診断文を切り替える">
-        <button type="button" role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a" title="Analysis">A モード</button>
-        <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="panel-s" tabindex="-1" title="Story">S モード</button>
+        <button type="button" role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a" title="Analysis">A モード<span class="tab-sub">解析風</span></button>
+        <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="panel-s" tabindex="-1" title="Story">S モード<span class="tab-sub">物語風</span></button>
       </div>
       <article class="report" id="panel-a" role="tabpanel" aria-labelledby="tab-a" tabindex="0"></article>
       <article class="report bmode" id="panel-s" role="tabpanel" aria-labelledby="tab-s" tabindex="0" hidden></article>
