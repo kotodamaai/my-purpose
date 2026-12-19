@@ -17,11 +17,11 @@ const feedback = get('feedback');
 const tabs = [get('tab-a'), get('tab-s')];
 const panels = [get('panel-a'), get('panel-s')];
 const modes = ['A', 'S'];
-const modeLabels = { A: 'A モード', S: 'S モード' };
+const modeLabels = { A: 'A モード（解析風）', S: 'S モード（物語風）' };
 const demo = Object.freeze({ family: 'みずの', given: 'はる', birth: '1990-05-18', gender: '回答しない' });
 const agreement = ['納得できた', '一部納得できた', '納得できなかった'];
 const usefulness = ['役に立った', '少し役に立った', '役に立たなかった'];
-const comparison = ['A モード', 'S モード', 'どちらも良かった', 'どちらも良くなかった'];
+const comparison = ['A モード（解析風）', 'S モード（物語風）', 'どちらも良かった', 'どちらも良くなかった'];
 const interests = ['自己診断の深掘り', '相性・人間関係診断', '興味なし'];
 let diagnosis = null;
 
@@ -485,7 +485,7 @@ function updateStatus(d) {
   const st = modes.map(m => d.status[m]);
   const status = get('result-status');
   if (st.every(s => s === 'done')) {
-    status.textContent = 'A モードと S モードを読み比べて、アンケートにお答えください。';
+    status.textContent = 'A モード（解析風）と S モード（物語風）を読み比べて、アンケートにお答えください。';
     get('open-survey').hidden = false;
   } else if (st.includes('loading')) {
     status.textContent = '診断文を作成しています。30秒ほどかかります。A モードから順に表示します。';
