@@ -111,6 +111,8 @@ textarea.control{min-height:6rem;resize:vertical}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
 .mode-switcher .tab-sub{display:block;font-size:.75rem;font-weight:500;color:var(--muted);margin-top:.1rem}
+.result-head .result-who{color:var(--ink,#2b2238);font-weight:700;font-size:1rem;margin-top:.5rem}
+.switch-mode{width:100%;margin-top:1rem}
 .footer-note{color:var(--muted);font-size:.8rem;margin-top:1.4rem;line-height:1.8}
 .dev{margin-top:1rem;border:1px dashed #b9a6cf;border-radius:1rem;padding:1rem;background:#fbf9fd;font-size:.85rem}
 .dev textarea{min-height:6rem;font-size:.75rem;line-height:1.5}
@@ -162,6 +164,7 @@ textarea.control{min-height:6rem;resize:vertical}
     <div class="card">
       <header class="result-head">
         <h2 id="result-title" tabindex="-1">診断結果</h2>
+        <p id="result-who" class="result-who"></p>
         <p id="result-status" class="quiet" role="status" aria-live="polite">入力内容から診断文を作成します。</p>
         <p id="unresolved-sounds" class="quiet" hidden></p>
       </header>
@@ -184,6 +187,7 @@ textarea.control{min-height:6rem;resize:vertical}
       <div class="row"><label for="dev-received-s">S モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-s" spellcheck="false"></textarea><button class="secondary" id="dev-import-s" type="button">S モードに取り込む</button></div>
       <p id="dev-message" class="quiet" role="status"></p>
     </section>
+    <button type="button" class="secondary switch-mode" id="switch-mode">S モード（物語風）を読む</button>
     <div class="nav-actions">
       <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
       <button type="button" class="primary" id="open-survey" hidden>アンケートに進む</button>

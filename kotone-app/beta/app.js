@@ -578,7 +578,15 @@ function selectMode(index, focus = false) {
     panels[i].hidden = index !== i;
   });
   if (focus) tabs[index].focus();
+  const other = modes[1 - index];
+  get('switch-mode').textContent = `${modeLabels[other]}を読む`;
+  get('switch-mode').dataset.target = String(1 - index);
 }
+get('switch-mode').addEventListener('click', event => {
+  selectMode(Number(event.currentTarget.dataset.target));
+  get('result-title').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectMode(index));
   tab.addEventListener('keydown', event => {
@@ -685,6 +693,8 @@ profile.addEventListener('submit', event => {
     // A モードを先に表示する。呼び出しは同時に始める（待ち時間を短くするため）
     for (const mode of modes) runMode(d, mode);
   }
+  const [y, mo, da] = input.birth.split('-').map(Number);
+  get('result-who').textContent = `${input.family} ${input.given} さん\u3000${y}年${mo}月${da}日生まれ`;
   const unresolved = [...new Set([...trace.family.unresolved, ...trace.given.unresolved])];
   const note = get('unresolved-sounds');
   note.hidden = !unresolved.length;
