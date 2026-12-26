@@ -636,10 +636,26 @@ function choices(group, values, label, type = 'radio') {
   question.append(heading, ratings);
   get('questions').append(question);
 });
+get('questions').append(Object.assign(choices('comparison', comparison, 'Q4. AとS、どちらの診断が気に入りましたか？'), { className: 'options question' }));
+// Q5・Q6：項目ごとの良し悪し（任意・複数選択可）。項目名は画面の見出しと同じ
+const SECTION_NAMES = {
+  A: ['あなたの本質', 'あなたが持っている才能', 'あなたの使命', '日常に現れるあなたの特性', 'あなたの光と影', '今のあなたと本来の可能性', 'あなたへの道しるべ'],
+  S: ['あなたはこんな人', '持って生まれた使命', '使命を生きているとき', '名前に宿る持ち味', '持ち味が活きるとき・裏目に出るとき', '迷ったときの道しるべ'],
+};
 [
-  choices('comparison', comparison, 'Q4. 総合的に、どちらの診断が良かったですか？'),
-  choices('interests', interests, 'Q5. 興味のある有料診断はありますか？（複数選択可）', 'checkbox'),
-].forEach(q => { q.classList.add('question'); get('questions').append(q); });
+  ['liked', 'Q5. 特によかった項目はどれですか？（任意・複数選択可）'],
+  ['disliked', 'Q6. いまいちだった項目はどれですか？（任意・複数選択可）'],
+].forEach(([group, title]) => {
+  const question = node('section', null, 'question');
+  const heading = node('h3', title, 'question-title');
+  heading.id = 'question-' + group;
+  question.setAttribute('aria-labelledby', heading.id);
+  const ratings = node('div', null, 'ratings');
+  for (const mode of modes) ratings.append(choices(`${group}-${mode}`, SECTION_NAMES[mode], modeLabels[mode], 'checkbox'));
+  question.append(heading, ratings);
+  get('questions').append(question);
+});
+get('questions').append(Object.assign(choices('interests', interests, 'Q7. 興味のある有料診断はありますか？（複数選択可）', 'checkbox'), { className: 'options question' }));
 
 const interestInputs = [...feedback.querySelectorAll('[name="interests"]')];
 const noInterest = interestInputs.at(-1);
@@ -733,6 +749,8 @@ feedback.addEventListener('submit', event => {
       strengths: forBoth('strengths'),
       selfUnderstanding: forBoth('selfUnderstanding'),
       comparison: values.get('comparison'),
+      liked: Object.fromEntries(modes.map(m => [m, values.getAll(`liked-${m}`)])),
+      disliked: Object.fromEntries(modes.map(m => [m, values.getAll(`disliked-${m}`)])),
       interests: values.getAll('interests'),
       request: values.get('request'),
       comments: values.get('comments'),
