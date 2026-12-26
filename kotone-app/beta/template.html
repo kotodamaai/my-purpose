@@ -176,17 +176,6 @@ textarea.control{min-height:6rem;resize:vertical}
       <article class="report bmode" id="panel-s" role="tabpanel" aria-labelledby="tab-s" tabindex="0" hidden></article>
       <p class="footer-note">※ KOTONEは仮説を提示するツールです。当てはまるかどうかは、ご自身の体感と照らし合わせてください。</p>
     </div>
-    <section class="dev" id="dev-panel" aria-label="開発用" hidden>
-      <strong>開発用（?dev=1）</strong>
-      <div class="row"><label for="dev-model">モデル（次に作る診断から）</label>
-        <select class="control" id="dev-model"><option value="haiku">Haiku 5.5（標準・低価格）</option><option value="sonnet">Sonnet 5.5（比較用）</option></select></div>
-      <pre id="dev-log"></pre>
-      <div class="row"><label for="dev-prompt-a">A モードの指示文</label><textarea class="control" id="dev-prompt-a" readonly></textarea></div>
-      <div class="row"><label for="dev-received-a">A モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-a" spellcheck="false"></textarea><button class="secondary" id="dev-import-a" type="button">A モードに取り込む</button></div>
-      <div class="row"><label for="dev-prompt-s">S モードの指示文</label><textarea class="control" id="dev-prompt-s" readonly></textarea></div>
-      <div class="row"><label for="dev-received-s">S モードの回答（JSON）を取り込む</label><textarea class="control" id="dev-received-s" spellcheck="false"></textarea><button class="secondary" id="dev-import-s" type="button">S モードに取り込む</button></div>
-      <p id="dev-message" class="quiet" role="status"></p>
-    </section>
     <button type="button" class="secondary switch-mode" id="switch-mode">S モード（物語風）を読む</button>
     <div class="nav-actions">
       <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
