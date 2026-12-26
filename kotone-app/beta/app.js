@@ -24,6 +24,15 @@ let diagnosis = null;
 const now = new Date();
 const latestBirth = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 
+// 生年月日の候補（直接入力もでき、欄を押すと一覧からも選べる）
+function fillOptions(id, values) {
+  const list = document.getElementById(id);
+  for (const v of values) { const o = document.createElement('option'); o.value = String(v); list.append(o); }
+}
+fillOptions('birth-year-list', Array.from({ length: now.getFullYear() - 1900 + 1 }, (_, i) => now.getFullYear() - i));
+fillOptions('birth-month-list', Array.from({ length: 12 }, (_, i) => i + 1));
+fillOptions('birth-day-list', Array.from({ length: 31 }, (_, i) => i + 1));
+
 function node(tag, content, className) {
   const element = document.createElement(tag);
   if (content) element.textContent = content;
@@ -37,7 +46,6 @@ function node(tag, content, className) {
 const toHiragana = s => String(s || '').normalize('NFC').replace(/[\s\u3000]/g, '')
   .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 const CLIENT_TIMEOUT_MS = 180000;
-const MODEL_LABELS = [['claude-haiku-5-5', 'Haiku 5.5'], ['claude-haiku-4-5', 'Haiku 4.5'], ['claude-sonnet-5-5', 'Sonnet 5.5']];
 
 async function requestDiagnosis(mode, input) {
   for (let attempt = 0; ; attempt++) {
@@ -82,13 +90,8 @@ function traitTextChapter(container, fixed, title, subA, subB) {
   paragraphs(ch, fixed.shadow);
   if (fixed.note) ch.append(node('p', fixed.note));
 }
-function modelNote(container, log) {
-  if (!log?.model) return;
-  const label = (MODEL_LABELS.find(([id]) => log.model.startsWith(id)) || [null, log.model])[1];
-  container.append(node('p', `生成：${label}${log.attempts > 1 ? '（直し1回）' : ''}`, 'model-note'));
-}
 
-function renderA(container, d, { report: r, fixed, log }) {
+function renderA(container, d, { report: r, fixed }) {
   container.replaceChildren();
   container.append(node('h3', r.title));
   paragraphs(chapter(container, 'あなたの本質'), r.essence);
@@ -103,10 +106,9 @@ function renderA(container, d, { report: r, fixed, log }) {
   traitTextChapter(container, fixed, 'あなたの光と影', '持ち味が活きるとき', '裏目に出るとき');
   paragraphs(chapter(container, '今のあなたと本来の可能性'), r.reflection);
   paragraphs(chapter(container, 'あなたへの道しるべ'), r.guidance);
-  modelNote(container, log);
 }
 
-function renderS(container, d, { report: r, fixed, log }) {
+function renderS(container, d, { report: r, fixed }) {
   container.replaceChildren();
   container.append(node('p', DATA.lead, 'lead'));
   const catchSec = chapter(container, 'あなたはこんな人');
@@ -119,7 +121,6 @@ function renderS(container, d, { report: r, fixed, log }) {
   const g = chapter(container, '迷ったときの道しるべ');
   g.append(node('p', `${d.input.given}さんへ。`));
   g.append(node('p', r.guide.choice), node('p', r.guide.caution), node('p', `「${r.guide.motto}」`, 'motto'));
-  modelNote(container, log);
 }
 const renderers = { A: renderA, S: renderS };
 

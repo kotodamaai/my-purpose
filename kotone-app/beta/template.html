@@ -144,9 +144,10 @@ textarea.control{min-height:6rem;resize:vertical}
         <div class="field"><label for="family">姓 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="family" id="family" placeholder="例 やまだ" autocapitalize="off" spellcheck="false"></div>
         <div class="field"><label for="given">名 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="given" id="given" placeholder="例 はる" autocapitalize="off" spellcheck="false"></div>
         <fieldset class="birth-fields"><legend>生年月日</legend><div class="date-controls">
-          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="1990">
-          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}">
-          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}">
+          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" placeholder="年" maxlength="4" pattern="[0-9]{4}" list="birth-year-list" autocomplete="off">
+          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}" list="birth-month-list" autocomplete="off">
+          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}" list="birth-day-list" autocomplete="off">
+          <datalist id="birth-year-list"></datalist><datalist id="birth-month-list"></datalist><datalist id="birth-day-list"></datalist>
         </div></fieldset>
         <div class="field"><label for="gender">性別 <span class="field-label-note">（任意・言葉づかいにだけ使います）</span></label><select class="control" name="gender" id="gender"><option value="回答しない">回答しない</option><option>女性</option><option>男性</option><option>その他</option></select></div>
       </div>
@@ -179,7 +180,7 @@ textarea.control{min-height:6rem;resize:vertical}
     <button type="button" class="secondary switch-mode" id="switch-mode">S モード（物語風）を読む</button>
     <div class="nav-actions">
       <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
-      <button type="button" class="primary" id="open-survey" hidden>アンケートに進む</button>
+      <button type="button" class="primary" id="open-survey" hidden>アンケートにご協力ください</button>
     </div>
   </section>
 

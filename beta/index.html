@@ -144,9 +144,10 @@ textarea.control{min-height:6rem;resize:vertical}
         <div class="field"><label for="family">姓 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="family" id="family" placeholder="例 やまだ" autocapitalize="off" spellcheck="false"></div>
         <div class="field"><label for="given">名 <span class="field-label-note">（ひらがな）</span></label><input class="control" required name="given" id="given" placeholder="例 はる" autocapitalize="off" spellcheck="false"></div>
         <fieldset class="birth-fields"><legend>生年月日</legend><div class="date-controls">
-          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="1990">
-          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}">
-          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}">
+          <input class="control" required id="birth-year" aria-label="西暦の年" inputmode="numeric" placeholder="年" maxlength="4" pattern="[0-9]{4}" list="birth-year-list" autocomplete="off">
+          <input class="control" required id="birth-month" aria-label="月" inputmode="numeric" placeholder="月" maxlength="2" pattern="[0-9]{1,2}" list="birth-month-list" autocomplete="off">
+          <input class="control" required id="birth-day" aria-label="日" inputmode="numeric" placeholder="日" maxlength="2" pattern="[0-9]{1,2}" list="birth-day-list" autocomplete="off">
+          <datalist id="birth-year-list"></datalist><datalist id="birth-month-list"></datalist><datalist id="birth-day-list"></datalist>
         </div></fieldset>
         <div class="field"><label for="gender">性別 <span class="field-label-note">（任意・言葉づかいにだけ使います）</span></label><select class="control" name="gender" id="gender"><option value="回答しない">回答しない</option><option>女性</option><option>男性</option><option>その他</option></select></div>
       </div>
@@ -179,7 +180,7 @@ textarea.control{min-height:6rem;resize:vertical}
     <button type="button" class="secondary switch-mode" id="switch-mode">S モード（物語風）を読む</button>
     <div class="nav-actions">
       <button type="button" class="secondary" id="edit-profile">入力に戻る</button>
-      <button type="button" class="primary" id="open-survey" hidden>アンケートに進む</button>
+      <button type="button" class="primary" id="open-survey" hidden>アンケートにご協力ください</button>
     </div>
   </section>
 
@@ -210,7 +211,7 @@ textarea.control{min-height:6rem;resize:vertical}
   </section>
   <noscript><p>このページを操作するにはJavaScriptを有効にしてください。</p></noscript>
 </main>
-<script type="application/json" id="kotone-data">{"appVersion":"0.2","builtAt":"2026-12-26T05:39:58.181Z","proxyUrl":"https://kotone-proxy.daiya-asset-management.workers.dev","lead":"お誕生日からは、あなたが持って生まれた使命を。お名前からは、その使命を形にするための持ち味を。二つの方向から、あなたを紐解いていきます。"}</script>
+<script type="application/json" id="kotone-data">{"appVersion":"0.2","builtAt":"2026-12-26T16:41:26.233Z","proxyUrl":"https://kotone-proxy.daiya-asset-management.workers.dev","lead":"お誕生日からは、あなたが持って生まれた使命を。お名前からは、その使命を形にするための持ち味を。二つの方向から、あなたを紐解いていきます。"}</script>
 <script>
 /* KOTONE β比較版（A モード＝レイ型・解析風／S モード＝ルミナ型・物語風、Ⅱ改の構成）
  * 1回の入力から2種類の診断文を作り、読み比べてアンケートに答えてもらう。
@@ -238,6 +239,15 @@ let diagnosis = null;
 const now = new Date();
 const latestBirth = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 
+// 生年月日の候補（直接入力もでき、欄を押すと一覧からも選べる）
+function fillOptions(id, values) {
+  const list = document.getElementById(id);
+  for (const v of values) { const o = document.createElement('option'); o.value = String(v); list.append(o); }
+}
+fillOptions('birth-year-list', Array.from({ length: now.getFullYear() - 1900 + 1 }, (_, i) => now.getFullYear() - i));
+fillOptions('birth-month-list', Array.from({ length: 12 }, (_, i) => i + 1));
+fillOptions('birth-day-list', Array.from({ length: 31 }, (_, i) => i + 1));
+
 function node(tag, content, className) {
   const element = document.createElement(tag);
   if (content) element.textContent = content;
@@ -251,7 +261,6 @@ function node(tag, content, className) {
 const toHiragana = s => String(s || '').normalize('NFC').replace(/[\s\u3000]/g, '')
   .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 const CLIENT_TIMEOUT_MS = 180000;
-const MODEL_LABELS = [['claude-haiku-5-5', 'Haiku 5.5'], ['claude-haiku-4-5', 'Haiku 4.5'], ['claude-sonnet-5-5', 'Sonnet 5.5']];
 
 async function requestDiagnosis(mode, input) {
   for (let attempt = 0; ; attempt++) {
@@ -296,13 +305,8 @@ function traitTextChapter(container, fixed, title, subA, subB) {
   paragraphs(ch, fixed.shadow);
   if (fixed.note) ch.append(node('p', fixed.note));
 }
-function modelNote(container, log) {
-  if (!log?.model) return;
-  const label = (MODEL_LABELS.find(([id]) => log.model.startsWith(id)) || [null, log.model])[1];
-  container.append(node('p', `生成：${label}${log.attempts > 1 ? '（直し1回）' : ''}`, 'model-note'));
-}
 
-function renderA(container, d, { report: r, fixed, log }) {
+function renderA(container, d, { report: r, fixed }) {
   container.replaceChildren();
   container.append(node('h3', r.title));
   paragraphs(chapter(container, 'あなたの本質'), r.essence);
@@ -317,10 +321,9 @@ function renderA(container, d, { report: r, fixed, log }) {
   traitTextChapter(container, fixed, 'あなたの光と影', '持ち味が活きるとき', '裏目に出るとき');
   paragraphs(chapter(container, '今のあなたと本来の可能性'), r.reflection);
   paragraphs(chapter(container, 'あなたへの道しるべ'), r.guidance);
-  modelNote(container, log);
 }
 
-function renderS(container, d, { report: r, fixed, log }) {
+function renderS(container, d, { report: r, fixed }) {
   container.replaceChildren();
   container.append(node('p', DATA.lead, 'lead'));
   const catchSec = chapter(container, 'あなたはこんな人');
@@ -333,7 +336,6 @@ function renderS(container, d, { report: r, fixed, log }) {
   const g = chapter(container, '迷ったときの道しるべ');
   g.append(node('p', `${d.input.given}さんへ。`));
   g.append(node('p', r.guide.choice), node('p', r.guide.caution), node('p', `「${r.guide.motto}」`, 'motto'));
-  modelNote(container, log);
 }
 const renderers = { A: renderA, S: renderS };
 
