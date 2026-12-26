@@ -723,7 +723,7 @@ get('open-survey').onclick = () => show('survey', 'survey-title');
 get('review-result').onclick = () => show('result', 'result-title');
 get('review-feedback').onclick = () => show('survey', 'survey-title');
 
-feedback.addEventListener('submit', event => {
+feedback.addEventListener('submit', async event => {
   event.preventDefault();
   if (!diagnosis || !modes.every(m => diagnosis.status[m] === 'done')) return;
   const values = new FormData(feedback);
@@ -757,14 +757,38 @@ feedback.addEventListener('submit', event => {
     },
     savedAt: new Date().toISOString(),
   };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: 'application/json;charset=utf-8' }));
-  const link = node('a');
-  link.href = url;
-  link.download = `KOTONE_beta_${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  // 回答は中継サーバー経由で、非公開の GitHub リポジトリに保存する。送れなかったときだけ、予備としてこの端末に保存する
+  const submit = feedback.querySelector('button[type=submit]');
+  submit.disabled = true;
+  submit.textContent = '送信しています…';
+  let sent = false;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const resp = await fetch(new URL('/survey', DATA.proxyUrl), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record), signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    sent = resp.ok;
+    if (!sent) console.warn('[KOTONE β] 回答の送信に失敗しました:', resp.status, await resp.text().catch(() => ''));
+  } catch (e) {
+    console.warn('[KOTONE β] 回答の送信に失敗しました:', e);
+  }
+  if (!sent) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: 'application/json;charset=utf-8' }));
+    const link = node('a');
+    link.href = url;
+    link.download = `KOTONE_beta_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  get('complete-sent').hidden = !sent;
+  get('complete-saved').hidden = sent;
+  submit.disabled = false;
+  submit.textContent = '回答を送信する';
   show('complete', 'complete-title');
 });
 

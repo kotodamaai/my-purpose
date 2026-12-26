@@ -203,16 +203,19 @@ textarea.control{min-height:6rem;resize:vertical}
       <div id="questions"></div>
       <div class="question field"><label for="request"><span class="question-title">Q8. さらに詳しく知りたいこと、診断してほしいことがあればお書きください。（任意）</span></label><textarea class="control" name="request" id="request" rows="3"></textarea></div>
       <div class="question field"><label for="comments"><span class="question-title">Q9. 診断についての感想やご意見があればお書きください。（任意）</span></label><textarea class="control" name="comments" id="comments" rows="3"></textarea></div>
-      <p class="quiet">入力情報、両方の診断文、アンケート回答を1つのファイル（JSON）として、この端末に保存します。</p>
-      <div class="nav-actions"><button type="button" class="secondary" id="review-result">診断結果に戻る</button><button type="submit" class="primary">検証用ファイルを保存</button></div>
+      <p class="quiet">回答は、入力した名前・生年月日と両方の診断文と一緒に、開発チームに送られます。</p>
+      <div class="nav-actions"><button type="button" class="secondary" id="review-result">診断結果に戻る</button><button type="submit" class="primary">回答を送信する</button></div>
     </form>
   </section>
 
   <section class="view section-wrap" id="complete-view" aria-labelledby="complete-title" hidden>
     <div class="card complete">
       <h2 id="complete-title" tabindex="-1">ご協力ありがとうございます</h2>
-      <p>検証用ファイルの保存を始めました。</p>
-      <p class="quiet">保存先はブラウザーのダウンロード履歴で確認できます。ファイルは、案内された方法で開発チームにお送りください。</p>
+      <p id="complete-sent">回答を送信しました。</p>
+      <div id="complete-saved" hidden>
+        <p>回答を送信できなかったため、この端末にファイルとして保存しました。</p>
+        <p class="quiet">保存先はブラウザーのダウンロード履歴で確認できます。お手数ですが、そのファイルを開発チームにお送りください。</p>
+      </div>
       <div class="nav-actions"><button type="button" class="secondary" id="review-feedback">回答に戻る</button><button type="button" class="primary" id="restart">最初に戻る</button></div>
     </div>
   </section>
